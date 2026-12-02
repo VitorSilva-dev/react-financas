@@ -1,0 +1,10 @@
+.box {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.crash {
+  max-width: 40rem;
+  padding: var(--space-7) var(--space-5);
+}

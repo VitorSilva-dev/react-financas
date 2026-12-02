@@ -1,0 +1,130 @@
+import { CATEGORIES } from '../domain/categories'
+import { daysInMonth, monthRange, shiftMonth, toISODate } from '../domain/dates'
+import type { Goal, ISODate, Kind, MonthKey, Transaction } from '../domain/types'
+import type { Database } from './database'
+
+/** PRNG determinístico (mulberry32): os dados de exemplo são sempre os mesmos para a mesma data. */
+function createRandom(seed: number) {
+  let a = seed
+  return () => {
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+type Recipe = {
+  categoryId: string
+  kind: Kind
+  /** Descrições possíveis */
+  names: string[]
+  /** Faixa de valor em reais */
+  range: [number, number]
+  /** Quantas vezes por mês [mín, máx] */
+  times: [number, number]
+  /** Dia fixo do mês (contas recorrentes) */
+  day?: number
+  /** Chance de aparecer no mês (0–1) */
+  chance?: number
+}
+
+const RECIPES: Recipe[] = [
+  { categoryId: 'salario', kind: 'income', names: ['Salário'], range: [7800, 7800], times: [1, 1], day: 1 },
+  { categoryId: 'freelas', kind: 'income', names: ['Projeto de site', 'Consultoria', 'Ajuste em landing page'], range: [700, 2400], times: [1, 1], chance: 0.6 },
+  { categoryId: 'rendimentos', kind: 'income', names: ['Rendimento da poupança'], range: [38, 96], times: [1, 1], day: 1 },
+  { categoryId: 'moradia', kind: 'expense', names: ['Aluguel'], range: [2150, 2150], times: [1, 1], day: 10 },
+  { categoryId: 'moradia', kind: 'expense', names: ['Conta de luz'], range: [138, 262], times: [1, 1], day: 16 },
+  { categoryId: 'moradia', kind: 'expense', names: ['Internet'], range: [119.9, 119.9], times: [1, 1], day: 2 },
+  { categoryId: 'mercado', kind: 'expense', names: ['Supermercado', 'Feira de sábado', 'Hortifruti', 'Atacado do mês', 'Padaria'], range: [42, 480], times: [4, 7] },
+  { categoryId: 'transporte', kind: 'expense', names: ['Combustível'], range: [170, 260], times: [1, 2] },
+  { categoryId: 'transporte', kind: 'expense', names: ['Corrida de aplicativo', 'Estacionamento', 'Recarga do bilhete'], range: [14, 62], times: [2, 5] },
+  { categoryId: 'saude', kind: 'expense', names: ['Plano de saúde'], range: [389, 389], times: [1, 1], day: 1 },
+  { categoryId: 'saude', kind: 'expense', names: ['Farmácia', 'Consulta no dentista'], range: [28, 190], times: [0, 2] },
+  { categoryId: 'lazer', kind: 'expense', names: ['Cinema', 'Show', 'Passeio de fim de semana', 'Ingresso de teatro'], range: [38, 320], times: [1, 3] },
+  { categoryId: 'restaurantes', kind: 'expense', names: ['Delivery', 'Almoço perto do trabalho', 'Pizza de sexta', 'Café da tarde'], range: [22, 160], times: [3, 7] },
+  { categoryId: 'assinaturas', kind: 'expense', names: ['Streaming de vídeo'], range: [39.9, 39.9], times: [1, 1], day: 1 },
+  { categoryId: 'assinaturas', kind: 'expense', names: ['Streaming de música'], range: [21.9, 21.9], times: [1, 1], day: 7 },
+  { categoryId: 'assinaturas', kind: 'expense', names: ['Armazenamento na nuvem'], range: [9.9, 9.9], times: [1, 1], day: 20 },
+  { categoryId: 'educacao', kind: 'expense', names: ['Curso de inglês'], range: [290, 290], times: [1, 1], day: 2 },
+  { categoryId: 'educacao', kind: 'expense', names: ['Livro técnico', 'Curso on-line'], range: [49, 210], times: [0, 1] },
+]
+
+export const SEED_MONTHS = 6
+
+export function createSeed(today: ISODate): Database {
+  const random = createRandom(20261202)
+  const int = (min: number, max: number) => Math.floor(random() * (max - min + 1)) + min
+  const pick = <T,>(list: T[]) => list[int(0, list.length - 1)] as T
+
+  const currentMonth: MonthKey = today.slice(0, 7)
+  const todayDay = Number(today.slice(8, 10))
+  let seq = 0
+  const nextId = (prefix: string) => `${prefix}-${(++seq).toString(36).padStart(4, '0')}`
+
+  const transactions: Transaction[] = []
+  for (const month of monthRange(currentMonth, SEED_MONTHS)) {
+    const isCurrent = month === currentMonth
+    const lastDay = isCurrent ? todayDay : daysInMonth(month)
+    // No mês atual, os gastos variáveis são proporcionais aos dias que já passaram.
+    const elapsed = lastDay / daysInMonth(month)
+    for (const r of RECIPES) {
+      if (r.chance !== undefined && random() > r.chance) continue
+      let times = int(r.times[0], r.times[1])
+      if (isCurrent && r.day === undefined) times = Math.max(1, Math.round(times * elapsed))
+      for (let i = 0; i < times; i++) {
+        const day = r.day ?? int(1, lastDay)
+        if (day > lastDay) continue
+        const [min, max] = r.range
+        const reais = min === max ? min : min + random() * (max - min)
+        transactions.push({
+          id: nextId('t'),
+          description: pick(r.names),
+          amount: Math.round(reais * 100),
+          kind: r.kind,
+          categoryId: r.categoryId,
+          date: `${month}-${String(day).padStart(2, '0')}`,
+        })
+      }
+    }
+  }
+
+  const iso = (month: MonthKey, day: number) => `${month}-${String(day).padStart(2, '0')}`
+  const contribution = (monthsAgo: number, reais: number) => ({
+    id: nextId('c'),
+    date: iso(shiftMonth(currentMonth, -monthsAgo), 6),
+    amount: reais * 100,
+  })
+  const goal = (g: Omit<Goal, 'id' | 'saved'>): Goal => ({
+    ...g,
+    id: nextId('g'),
+    saved: g.contributions.reduce((sum, c) => sum + c.amount, 0),
+  })
+
+  const goals: Goal[] = [
+    goal({
+      name: 'Reserva de emergência',
+      target: 30_000_00,
+      deadline: iso(shiftMonth(currentMonth, 10), 28),
+      createdAt: iso(shiftMonth(currentMonth, -5), 2),
+      contributions: [contribution(5, 9000), contribution(4, 2500), contribution(3, 2500), contribution(2, 1800), contribution(1, 2600)],
+    }),
+    goal({
+      name: 'Viagem para o Nordeste',
+      target: 8_000_00,
+      deadline: iso(shiftMonth(currentMonth, 7), 15),
+      createdAt: iso(shiftMonth(currentMonth, -3), 9),
+      contributions: [contribution(3, 1200), contribution(2, 950), contribution(1, 1000)],
+    }),
+    goal({
+      name: 'Notebook novo',
+      target: 6_500_00,
+      deadline: null,
+      createdAt: iso(shiftMonth(currentMonth, -5), 15),
+      contributions: [contribution(5, 2000), contribution(3, 2500), contribution(1, 2000)],
+    }),
+  ]
+
+  transactions.sort((a, b) => b.date.localeCompare(a.date))
+  return { version: 1, seededOn: toISODate(new Date()), seq, categories: CATEGORIES, transactions, goals }
+}

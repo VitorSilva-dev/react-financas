@@ -1,0 +1,156 @@
+.page {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1.6fr) auto minmax(9rem, 1fr) minmax(9rem, 1fr);
+  align-items: end;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.searchBox {
+  position: relative;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-3);
+  translate: 0 -50%;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.searchBox input {
+  padding-left: 2.4rem;
+}
+
+.segmented {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.segmented legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.segments {
+  display: flex;
+  padding: 3px;
+  border-radius: var(--radius-s);
+  background: var(--surface-sunk);
+}
+
+.segment {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: calc(2.75rem - 6px);
+  padding: 0 var(--space-3);
+  border-radius: calc(var(--radius-s) - 2px);
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.segment input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment:has(input:checked) {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.14);
+}
+
+.segment:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  color: var(--ink-2);
+}
+
+.totalsList {
+  display: flex;
+  gap: var(--space-5);
+  margin: 0;
+}
+
+.totalsList div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.totalsList dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.totalsList dd[data-kind='income'] {
+  color: var(--income);
+}
+
+.results {
+  padding: var(--space-4) var(--space-3);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+[data-stale] {
+  opacity: 0.6;
+  transition: opacity 150ms;
+}
+
+.loading {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (max-width: 64rem) {
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .search,
+  .segmented {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 34rem) {
+  .filters {
+    padding: var(--space-3);
+    gap: var(--space-3);
+  }
+
+  .results {
+    padding: var(--space-2) var(--space-1);
+  }
+}

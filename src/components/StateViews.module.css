@@ -1,0 +1,58 @@
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid color-mix(in srgb, var(--expense) 45%, transparent);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--expense) 7%, var(--surface));
+}
+
+.error[data-compact] {
+  padding: var(--space-4);
+}
+
+.errorIcon {
+  flex: none;
+  color: var(--expense);
+}
+
+.text {
+  flex: 1 1 14rem;
+}
+
+.title {
+  font-weight: 650;
+}
+
+.detail {
+  color: var(--ink-2);
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-5);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-m);
+}
+
+.empty > :last-child:not(p) {
+  margin-top: var(--space-2);
+}
+
+.skeleton {
+  display: block;
+  border-radius: var(--radius-s);
+  background: linear-gradient(90deg, var(--surface-sunk) 0%, var(--surface-2) 50%, var(--surface-sunk) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}

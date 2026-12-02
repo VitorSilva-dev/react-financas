@@ -1,0 +1,68 @@
+.dialog {
+  width: min(100% - 2rem, 34rem);
+  max-height: min(100dvh - 2rem, 48rem);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+}
+
+.small {
+  width: min(100% - 2rem, 26rem);
+}
+
+.dialog::backdrop {
+  background: rgb(16 10 18 / 0.55);
+}
+
+.dialog[open] {
+  animation: rise 220ms var(--ease-out);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.box {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 0;
+}
+
+.title {
+  padding-top: var(--space-2);
+  font-size: var(--step-2);
+}
+
+.description {
+  margin-top: calc(var(--space-4) * -1);
+  color: var(--ink-2);
+}
+
+/* No celular o diálogo vira uma folha presa embaixo, mais fácil de alcançar com o polegar. */
+@media (max-width: 40rem) {
+  .dialog,
+  .small {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
+  }
+
+  .box {
+    padding: var(--space-5) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+  }
+}

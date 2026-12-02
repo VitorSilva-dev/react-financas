@@ -1,0 +1,143 @@
+/*
+ * Tokens da Caderneta.
+ * Papel frio (não creme), tinta azul-ardósia e um acento berinjela que aparece na
+ * barra lateral e nas ações principais. Verde e vermelho ficam reservados para
+ * entrada e saída de dinheiro.
+ */
+
+:root {
+  --font-display: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif;
+
+  /* Escala tipográfica 1.25 (terça maior) sobre 16px */
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.5625rem;
+  --step-3: 1.953rem;
+  --step-4: 2.441rem;
+  --step-5: 3.052rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 18px;
+
+  --rail-width: 15rem;
+  --content-max: 72rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #eef1f4;
+  --surface: #ffffff;
+  --surface-2: #f5f7f9;
+  --surface-sunk: #e4e8ed;
+  --ink: #172031;
+  --ink-2: #485266;
+  --ink-3: #5f6878;
+  --line: #d3d9e1;
+  --line-strong: #a9b3c1;
+
+  --rail: #3a1733;
+  --rail-ink: #f8ecf4;
+  --rail-ink-2: #dcbfd2;
+  --rail-hover: #4a2142;
+  --rail-active: #f8ecf4;
+  --rail-active-ink: #3a1733;
+
+  --accent: #6e2c62;
+  --accent-hover: #59224f;
+  --accent-ink: #ffffff;
+  --accent-soft: #f3e4ee;
+
+  --income: #136a45;
+  --expense: #b0362a;
+  --warning: #7c5200;
+  --focus: #1f5fbf;
+
+  --leftover: #c9d1db;
+  --leftover-ink: #2c3647;
+
+  /* Paleta categórica (ordem fixa, validada para daltonismo) + tinta legível sobre cada cor */
+  --cat-1: #2a78d6;
+  --cat-1-ink: #ffffff;
+  --cat-2: #eb6834;
+  --cat-2-ink: #1a1206;
+  --cat-3: #1baf7a;
+  --cat-3-ink: #06170f;
+  --cat-4: #eda100;
+  --cat-4-ink: #1a1200;
+  --cat-5: #e87ba4;
+  --cat-5-ink: #1f0a12;
+  --cat-6: #008300;
+  --cat-6-ink: #ffffff;
+  --cat-7: #6250d6;
+  --cat-7-ink: #ffffff;
+  --cat-8: #e34948;
+  --cat-8-ink: #1a0606;
+
+  --shadow-pop: 0 18px 50px -12px rgb(23 32 49 / 0.35), 0 2px 6px rgb(23 32 49 / 0.12);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #101318;
+  --surface: #181c23;
+  --surface-2: #1f242d;
+  --surface-sunk: #0b0d11;
+  --ink: #e9edf3;
+  --ink-2: #b1b9c6;
+  --ink-3: #98a1b0;
+  --line: #2b313c;
+  --line-strong: #47505f;
+
+  --rail: #1d1120;
+  --rail-ink: #f1e4ee;
+  --rail-ink-2: #c3aabc;
+  --rail-hover: #2c1a2d;
+  --rail-active: #e2a8d3;
+  --rail-active-ink: #2a0e25;
+
+  --accent: #e2a8d3;
+  --accent-hover: #ecbfe0;
+  --accent-ink: #2a0e25;
+  --accent-soft: #33202f;
+
+  --income: #5dcb97;
+  --expense: #f28b7f;
+  --warning: #f0bd5a;
+  --focus: #8ab8ff;
+
+  --leftover: #3a4250;
+  --leftover-ink: #e9edf3;
+
+  --cat-1: #3987e5;
+  --cat-1-ink: #07111f;
+  --cat-2: #d95926;
+  --cat-2-ink: #170802;
+  --cat-3: #199e70;
+  --cat-3-ink: #03140d;
+  --cat-4: #c98500;
+  --cat-4-ink: #150e00;
+  --cat-5: #d55181;
+  --cat-5-ink: #18040b;
+  --cat-6: #0ca30c;
+  --cat-6-ink: #021402;
+  --cat-7: #9085e9;
+  --cat-7-ink: #0e0a24;
+  --cat-8: #e66767;
+  --cat-8-ink: #1c0505;
+
+  --shadow-pop: 0 18px 50px -12px rgb(0 0 0 / 0.7), 0 0 0 1px var(--line);
+}

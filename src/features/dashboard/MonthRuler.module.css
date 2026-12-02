@@ -1,0 +1,183 @@
+.ruler {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.caption {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+/* A faixa: blocos de 28px separados por 2px de fundo, cantos de 4px. */
+.track {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+
+.part {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  flex-basis: 0;
+  flex-shrink: 1;
+  min-width: 3px;
+  padding-left: 6px;
+  border-radius: 4px;
+  background: var(--fill);
+  color: var(--fill-ink);
+  text-decoration: none;
+  transition: opacity 140ms;
+}
+
+.part[data-leftover] {
+  background: repeating-linear-gradient(
+      45deg,
+      transparent 0 5px,
+      color-mix(in srgb, var(--leftover-ink) 14%, transparent) 5px 6px
+    ),
+    var(--leftover);
+}
+
+.track[data-dimmed] .part:not([data-active]) {
+  opacity: 0.35;
+}
+
+.share {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Bloco estreito demais para o número: o valor fica na legenda e na tabela. */
+@container (max-width: 34px) {
+  .share {
+    display: none;
+  }
+}
+
+.incomeMark {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+.readout {
+  min-height: 1.5rem;
+  color: var(--ink-3);
+  font-size: var(--step--1);
+}
+
+.hintTouch {
+  display: none;
+}
+
+@media (hover: none) {
+  .hintPointer {
+    display: none;
+  }
+
+  .hintTouch {
+    display: inline;
+  }
+}
+
+.readout strong {
+  color: var(--ink);
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--space-1) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendItem {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.swatch[data-leftover] {
+  background: repeating-linear-gradient(
+      45deg,
+      transparent 0 2px,
+      color-mix(in srgb, var(--leftover-ink) 30%, transparent) 2px 3px
+    ),
+    var(--leftover);
+}
+
+.legendName {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+a.legendName:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legendItem[data-active] .legendName {
+  font-weight: 650;
+}
+
+.legendValue {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.table summary {
+  width: fit-content;
+  color: var(--accent);
+  font-size: var(--step--1);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.table table {
+  margin-top: var(--space-3);
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.table th,
+.table td {
+  padding: var(--space-1) var(--space-5) var(--space-1) 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.table td {
+  text-align: right;
+}
+
+.table thead th {
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+@media (forced-colors: active) {
+  .part {
+    border: 1px solid CanvasText;
+  }
+}

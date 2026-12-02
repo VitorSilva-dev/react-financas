@@ -1,0 +1,190 @@
+.chart {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.legend {
+  display: flex;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.key {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+
+.key[data-kind='income'] {
+  background: var(--income);
+}
+
+.key[data-kind='expense'] {
+  background: var(--expense);
+}
+
+.plot {
+  position: relative;
+  min-width: 0;
+}
+
+.svg {
+  display: block;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--line);
+  stroke-dasharray: 2 4;
+}
+
+.baseline {
+  stroke: var(--line-strong);
+}
+
+.tick {
+  fill: var(--ink-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.month,
+.monthSelected {
+  fill: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.monthSelected {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.income {
+  fill: var(--income);
+}
+
+.expense {
+  fill: var(--expense);
+}
+
+.group {
+  transition: opacity 140ms;
+}
+
+.group[data-dim] {
+  opacity: 0.35;
+}
+
+.hits {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+}
+
+.hit {
+  flex: 1;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+}
+
+.hit:hover {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 2;
+  min-width: 12.5rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--step--1);
+  pointer-events: none;
+  translate: -50% -100%;
+}
+
+.tooltipTitle {
+  margin-bottom: var(--space-1);
+  font-weight: 700;
+}
+
+.tooltipTitle::first-letter {
+  text-transform: uppercase;
+}
+
+.tooltip dl {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.tooltip dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.tooltip dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-2);
+}
+
+.tooltip dd {
+  margin: 0;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.tooltipNet {
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.table summary {
+  width: fit-content;
+  color: var(--accent);
+  font-size: var(--step--1);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.table table {
+  margin-top: var(--space-3);
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.table th,
+.table td {
+  padding: var(--space-1) var(--space-4) var(--space-1) 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.table th[scope='row'],
+.table thead th:first-child {
+  text-align: left;
+}
+
+.table thead th {
+  color: var(--ink-3);
+  font-weight: 600;
+}

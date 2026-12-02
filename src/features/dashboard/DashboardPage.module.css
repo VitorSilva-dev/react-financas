@@ -1,0 +1,151 @@
+.page {
+  display: grid;
+  gap: var(--space-7);
+}
+
+.hero {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.hero[data-stale] > *,
+.panel[data-stale] > :not(h2) {
+  opacity: 0.5;
+  transition: opacity 150ms;
+}
+
+.headline {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 46rem;
+}
+
+/*
+ * A frase do topo é o elemento marcante da tela: Bricolage em tamanho grande,
+ * texto leve e os valores condensados e pesados, como números anotados à mão numa caderneta.
+ */
+.sentence,
+.result {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 1.1rem + 2.2vw, 2.6rem);
+  font-weight: 340;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: var(--ink-2);
+  text-wrap: balance;
+}
+
+.result {
+  color: var(--ink);
+}
+
+.figure {
+  font-weight: 720;
+  font-stretch: 78%;
+  color: var(--ink);
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+
+.result .figure[data-kind='income'] {
+  color: var(--income);
+}
+
+.result .figure[data-kind='expense'] {
+  color: var(--expense);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.panelTitle {
+  font-size: var(--step-1);
+}
+
+.more {
+  color: var(--accent);
+  white-space: nowrap;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.muted {
+  color: var(--ink-3);
+}
+
+.goalList {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goalItem {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.goalHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.goalName {
+  font-weight: 600;
+}
+
+.goalPct {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.goalAdvice {
+  color: var(--ink-3);
+  font-size: var(--step--1);
+}
+
+.recent {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (max-width: 64rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 34rem) {
+  .page {
+    gap: var(--space-6);
+  }
+
+  .panel {
+    padding: var(--space-4);
+  }
+}
