@@ -1,10 +1,12 @@
 # Caderneta · Finanças pessoais em React
 
+🇺🇸 [Read in English](README.en.md)
+
 App de **finanças pessoais** feito em **React 19 + TypeScript**. Ele mostra para onde foi a renda do mês,
 registra entradas e saídas e acompanha metas de economia. Roda 100% no navegador: uma **API REST simulada
 com MSW** (Mock Service Worker) responde às chamadas, então a demo funciona no GitHub Pages sem backend.
 
-**🔗 Demo:** https://vitorsilva-dev.github.io/react-financas/
+**🔗 Demo:** https://vitorsilva-dev.github.io/react-financas/ (em inglês: [`?lang=en`](https://vitorsilva-dev.github.io/react-financas/?lang=en))
 <!-- Adicione aqui um print ou GIF do app: ![Caderneta](docs/screenshot.png) -->
 
 ## Funcionalidades
@@ -22,8 +24,8 @@ com MSW** (Mock Service Worker) responde às chamadas, então a demo funciona no
   - **Busca** (ignora acentos, espera a pessoa parar de digitar), filtro por tipo e categoria e
     ordenação. Tudo fica na URL (`?mes=2026-11&tipo=saidas&categoria=mercado&busca=feira`), então dá
     para favoritar e voltar no navegador
-  - Cadastro e edição num diálogo com **validação** (React Hook Form + Zod). Valores em formato
-    brasileiro (`1.234,56`) e categorias que mudam conforme o tipo (entrada ou saída)
+  - Cadastro e edição num diálogo com **validação** (React Hook Form + Zod). Valores no formato do
+    idioma escolhido (`1.234,56` em português, `1,234.56` em inglês) e categorias que mudam conforme o tipo (entrada ou saída)
   - **Exclusão otimista** com **Desfazer** no aviso. Se o servidor falhar, o item volta para a lista
 - **Metas**
   - Progresso, quanto falta e **quanto guardar por mês** até o prazo
@@ -31,6 +33,7 @@ com MSW** (Mock Service Worker) responde às chamadas, então a demo funciona no
   - Criação com validação e exclusão com confirmação
 - **Mês selecionado na URL**, compartilhado entre o painel e os lançamentos
 - **Tema claro/escuro** (segue o sistema e lembra a escolha, sem piscar ao carregar)
+- **Português e inglês**, com troca na barra lateral (ou na barra do topo, no celular)
 - **Responsivo até 375px**: barra lateral no desktop, barra de navegação embaixo no celular e
   diálogos em forma de folha inferior
 - **Estados de carregamento, erro e vazio** em cada bloco (skeletons, "Tentar de novo" e convite para lançar)
@@ -43,6 +46,19 @@ com MSW** (Mock Service Worker) responde às chamadas, então a demo funciona no
 
 `React 19` · `TypeScript (strict)` · `Vite` · `React Router` · `TanStack Query` ·
 `React Hook Form` · `Zod` · `MSW` · `CSS Modules` · `Vitest` · `Testing Library` · `oxlint` · `GitHub Actions`
+
+## Idiomas
+
+Sem biblioteca de i18n: `src/i18n/pt.ts` e `src/i18n/en.ts` são dicionários tipados (o TypeScript confere se o inglês
+tem todas as chaves do português), e `src/i18n/index.tsx` escolhe o idioma por `?lang=pt|en`, pela escolha salva ou
+pelo navegador. Trocar o idioma recarrega a página, então os componentes só leem `t()` ao renderizar.
+
+- O dinheiro continua em reais (BRL) nos dois idiomas; muda só a formatação (`R$ 1.234,56` × `R$1,234.56`), e a
+  leitura do valor digitado entende os separadores de cada idioma
+- Datas, nomes de meses, categorias, mensagens de validação do Zod e da API simulada seguem o idioma
+- Frases com valores em destaque são modelos (`Até agora, em {mês}, entraram {income}…`), porque a ordem das
+  palavras muda entre os idiomas
+- Os dados de exemplo também são traduzidos, e cada idioma guarda os seus dados
 
 ## Estrutura
 
@@ -58,6 +74,7 @@ src/
 │   └── goals/            # metas, depósitos, nova meta
 ├── components/           # Dialog, Toast, MonthPicker, Meter, estados de carregamento/erro/vazio
 ├── hooks/                # useMonth (mês na URL), useTheme, useElementWidth
+├── i18n/                 # dicionários pt/en, detecção do idioma e modelos de frase (+ testes)
 ├── mocks/                # API simulada: handlers REST, banco no localStorage, dados de exemplo
 ├── styles/               # tokens (cores, tipografia, espaçamento) e estilos globais
 └── test/                 # servidor MSW para Node e utilitário que renderiza o app inteiro
@@ -70,7 +87,7 @@ Requer Node 22 ou mais novo (o workflow usa Node 24).
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # Vitest (43 testes)
+npm test           # Vitest (49 testes)
 npm run lint       # oxlint
 npm run build      # typecheck + build em dist/
 npm run preview    # serve o build em http://localhost:4173/react-financas/
@@ -91,7 +108,7 @@ Parâmetros para ver os estados da tela (ficam valendo na sessão do navegador):
   e devolve `422` com erros por campo. O formulário mostra esses erros no campo certo, como faria com um
   backend real.
 - **Dinheiro em centavos inteiros.** Todos os valores são `number` em centavos. Assim não há erro de ponto
-  flutuante (`0,1 + 0,2`), e a conversão do texto digitado (`"1.234,56"`) fica num lugar só, coberto por testes.
+  flutuante (`0,1 + 0,2`), e a conversão do texto digitado (`"1.234,56"` ou `"1,234.56"`) fica num lugar só, coberto por testes.
 - **TanStack Query para estado do servidor.** Ele cuida de cache, carregamento, erro e nova tentativa.
   As escritas invalidam só as chaves afetadas. A exclusão é **otimista**: o item some na hora e volta se o
   servidor recusar. Ao trocar de mês, o mês anterior fica na tela esmaecido até o novo chegar (sem piscar).
@@ -129,3 +146,7 @@ Para publicar num domínio próprio (na raiz), gere o build com `BASE_PATH=/ npm
 - Lançamentos recorrentes e importação de extrato (CSV/OFX)
 - Testes de ponta a ponta com Playwright
 - Separar o pacote JS por rota (`lazy`) para reduzir o carregamento inicial
+
+## Como foi feito
+
+Desenvolvido com apoio do Claude (assistente de IA da Anthropic), com revisão e aprovação minhas.
