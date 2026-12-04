@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Icon } from './Icon'
 import styles from './Dialog.module.css'
+import { t } from '../i18n'
 
 interface DialogProps {
   open: boolean
@@ -55,7 +56,7 @@ export function Dialog({ open, title, description, onClose, children, size = 'me
             <h2 id={titleId} className={styles.title}>
               {title}
             </h2>
-            <button type="button" className="icon-btn" onClick={onClose} aria-label="Fechar">
+            <button type="button" className="icon-btn" onClick={onClose} aria-label={t().common.close}>
               <Icon name="close" />
             </button>
           </header>

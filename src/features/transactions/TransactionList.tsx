@@ -6,6 +6,7 @@ import { formatBRL, formatSigned } from '../../domain/money'
 import type { Transaction } from '../../domain/types'
 import { useTransactionEditor } from './editorContext'
 import styles from './TransactionList.module.css'
+import { t } from '../../i18n'
 
 interface TransactionListProps {
   items: Transaction[]
@@ -18,20 +19,20 @@ export function TransactionList({ items, groupByDay = false, label }: Transactio
   if (!groupByDay) {
     return (
       <ul className={styles.list} aria-label={label}>
-        {items.map((t) => (
-          <Row key={t.id} transaction={t} showDate />
+        {items.map((item) => (
+          <Row key={item.id} transaction={item} showDate />
         ))}
       </ul>
     )
   }
 
   const groups = new Map<string, Transaction[]>()
-  for (const t of items) groups.set(t.date, [...(groups.get(t.date) ?? []), t])
+  for (const item of items) groups.set(item.date, [...(groups.get(item.date) ?? []), item])
 
   return (
     <section className={styles.groups} aria-label={label}>
       {[...groups].map(([date, dayItems]) => {
-        const net = dayItems.reduce((sum, t) => sum + (t.kind === 'income' ? t.amount : -t.amount), 0)
+        const net = dayItems.reduce((sum, item) => sum + (item.kind === 'income' ? item.amount : -item.amount), 0)
         const headingId = `dia-${date}`
         return (
           <section key={date} aria-labelledby={headingId} className={styles.group}>
@@ -40,13 +41,13 @@ export function TransactionList({ items, groupByDay = false, label }: Transactio
                 {dayLabel(date)}
               </h3>
               <span className={`${styles.dayNet} tabular`}>
-                <span className="visually-hidden">Saldo do dia: </span>
+                <span className="visually-hidden">{t().list.dayBalance}</span>
                 {net >= 0 ? '+' : '−'} {formatBRL(Math.abs(net))}
               </span>
             </header>
             <ul className={styles.list}>
-              {dayItems.map((t) => (
-                <Row key={t.id} transaction={t} />
+              {dayItems.map((item) => (
+                <Row key={item.id} transaction={item} />
               ))}
             </ul>
           </section>
@@ -56,41 +57,41 @@ export function TransactionList({ items, groupByDay = false, label }: Transactio
   )
 }
 
-function Row({ transaction: t, showDate }: { transaction: Transaction; showDate?: boolean }) {
+function Row({ transaction: tx, showDate }: { transaction: Transaction; showDate?: boolean }) {
   const { map } = useCategoryMap()
   const editor = useTransactionEditor()
-  const category = map.get(t.categoryId)
-  const [, , day] = t.date.split('-')
+  const category = map.get(tx.categoryId)
+  const [, , day] = tx.date.split('-')
 
   return (
     <li className={styles.row}>
       <CategoryDot category={category} size={12} />
       <div className={styles.main}>
-        <button type="button" className={styles.description} onClick={() => editor.openEdit(t)}>
-          {t.description}
-          <span className="visually-hidden">, editar</span>
+        <button type="button" className={styles.description} onClick={() => editor.openEdit(tx)}>
+          {tx.description}
+          <span className="visually-hidden">{t().list.editSuffix}</span>
         </button>
         <p className={styles.meta}>
-          {category?.name ?? 'Sem categoria'}
-          {showDate && <span className={styles.date}>dia {Number(day)}</span>}
-          {t.notes && <span className={styles.notes}>{t.notes}</span>}
+          {category?.name ?? t().list.noCategory}
+          {showDate && <span className={styles.date}>{t().list.day(Number(day))}</span>}
+          {tx.notes && <span className={styles.notes}>{tx.notes}</span>}
         </p>
       </div>
-      <p className={`${styles.amount} tabular`} data-kind={t.kind}>
-        <span className="visually-hidden">{t.kind === 'income' ? 'Entrada de ' : 'Saída de '}</span>
-        <span aria-hidden="true">{formatSigned(t.amount, t.kind)}</span>
-        <span className="visually-hidden">{formatBRL(t.amount)}</span>
+      <p className={`${styles.amount} tabular`} data-kind={tx.kind}>
+        <span className="visually-hidden">{tx.kind === 'income' ? t().list.incomeOf : t().list.expenseOf}</span>
+        <span aria-hidden="true">{formatSigned(tx.amount, tx.kind)}</span>
+        <span className="visually-hidden">{formatBRL(tx.amount)}</span>
       </p>
       <div className={styles.actions}>
         <button
           type="button"
           className="icon-btn"
-          onClick={() => editor.openEdit(t)}
-          aria-label={`Editar ${t.description}`}
+          onClick={() => editor.openEdit(tx)}
+          aria-label={t().list.edit(tx.description)}
         >
           <Icon name="pencil" size={18} />
         </button>
-        <button type="button" className="icon-btn" onClick={() => editor.remove(t)} aria-label={`Excluir ${t.description}`}>
+        <button type="button" className="icon-btn" onClick={() => editor.remove(tx)} aria-label={t().list.remove(tx.description)}>
           <Icon name="trash" size={18} />
         </button>
       </div>

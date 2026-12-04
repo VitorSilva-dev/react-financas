@@ -9,6 +9,7 @@ import {
 } from '../domain/schemas'
 import type { Kind, MonthSummary, SortOrder, Transaction, TransactionList } from '../domain/types'
 import { getDb, nextId, persist, resetDb } from './db'
+import { t as texts } from '../i18n'
 
 /* ---------- Simulação de rede ---------- */
 
@@ -44,7 +45,7 @@ async function network(method: 'read' | 'write') {
   const sim = simulation()
   await delay(sim.latency ?? 250 + Math.round(Math.random() * 450))
   if (sim.fail && method === 'read') {
-    return HttpResponse.json({ message: 'O servidor não respondeu (falha simulada).' }, { status: 503 })
+    return HttpResponse.json({ message: texts().api.simulatedFailure }, { status: 503 })
   }
   return null
 }
@@ -80,8 +81,8 @@ function totalsOf(items: Transaction[]): TransactionList['totals'] {
 /** Garante que a categoria existe e é do mesmo tipo (entrada/saída) do lançamento. */
 function categoryError(categoryId: string, kind: Kind): string | null {
   const category = getDb().categories.find((c) => c.id === categoryId)
-  if (!category) return 'Categoria não encontrada.'
-  if (category.kind !== kind) return 'Essa categoria não combina com o tipo do lançamento.'
+  if (!category) return texts().api.categoryNotFound
+  if (category.kind !== kind) return texts().api.categoryMismatch
   return null
 }
 
@@ -116,7 +117,7 @@ export const handlers = [
   http.post(`${API_ROOT}/transactions`, async ({ request }) => {
     await network('write')
     const parsed = transactionPayloadSchema.safeParse(await request.json())
-    if (!parsed.success) return error(422, 'Revise os campos destacados.', fieldErrorsOf(parsed.error))
+    if (!parsed.success) return error(422, texts().api.reviewFields, fieldErrorsOf(parsed.error))
     const catError = categoryError(parsed.data.categoryId, parsed.data.kind)
     if (catError) return error(422, catError, { categoryId: catError })
     const created: Transaction = { id: nextId('t'), ...parsed.data }
@@ -129,9 +130,9 @@ export const handlers = [
     await network('write')
     const db = getDb()
     const index = db.transactions.findIndex((t) => t.id === params.id)
-    if (index === -1) return error(404, 'Esse lançamento não existe mais.')
+    if (index === -1) return error(404, texts().api.transactionGone)
     const parsed = transactionPayloadSchema.safeParse(await request.json())
-    if (!parsed.success) return error(422, 'Revise os campos destacados.', fieldErrorsOf(parsed.error))
+    if (!parsed.success) return error(422, texts().api.reviewFields, fieldErrorsOf(parsed.error))
     const catError = categoryError(parsed.data.categoryId, parsed.data.kind)
     if (catError) return error(422, catError, { categoryId: catError })
     const updated: Transaction = { id: String(params.id), ...parsed.data }
@@ -145,7 +146,7 @@ export const handlers = [
     const db = getDb()
     const before = db.transactions.length
     db.transactions = db.transactions.filter((t) => t.id !== params.id)
-    if (db.transactions.length === before) return error(404, 'Esse lançamento não existe mais.')
+    if (db.transactions.length === before) return error(404, texts().api.transactionGone)
     persist()
     return new HttpResponse(null, { status: 204 })
   }),
@@ -186,7 +187,7 @@ export const handlers = [
   http.post(`${API_ROOT}/goals`, async ({ request }) => {
     await network('write')
     const parsed = goalPayloadSchema.safeParse(await request.json())
-    if (!parsed.success) return error(422, 'Revise os campos destacados.', fieldErrorsOf(parsed.error))
+    if (!parsed.success) return error(422, texts().api.reviewFields, fieldErrorsOf(parsed.error))
     const goal = { id: nextId('g'), saved: 0, createdAt: todayISO(), contributions: [], ...parsed.data }
     getDb().goals.push(goal)
     persist()
@@ -196,9 +197,9 @@ export const handlers = [
   http.post(`${API_ROOT}/goals/:id/contributions`, async ({ request, params }) => {
     await network('write')
     const goal = getDb().goals.find((g) => g.id === params.id)
-    if (!goal) return error(404, 'Essa meta não existe mais.')
+    if (!goal) return error(404, texts().api.goalGone)
     const parsed = contributionPayloadSchema.safeParse(await request.json())
-    if (!parsed.success) return error(422, 'Revise o valor.', fieldErrorsOf(parsed.error))
+    if (!parsed.success) return error(422, texts().api.reviewAmount, fieldErrorsOf(parsed.error))
     goal.contributions.unshift({ id: nextId('c'), date: todayISO(), amount: parsed.data.amount })
     goal.saved += parsed.data.amount
     persist()
@@ -210,7 +211,7 @@ export const handlers = [
     const db = getDb()
     const before = db.goals.length
     db.goals = db.goals.filter((g) => g.id !== params.id)
-    if (db.goals.length === before) return error(404, 'Essa meta não existe mais.')
+    if (db.goals.length === before) return error(404, texts().api.goalGone)
     persist()
     return new HttpResponse(null, { status: 204 })
   }),

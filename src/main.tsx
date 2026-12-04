@@ -11,6 +11,9 @@ import { createQueryClient } from './app/queryClient'
 import { routes } from './app/routes'
 import { ToastProvider } from './components/Toast'
 import { startMockApi } from './mocks/browser'
+import { getLang, t } from './i18n'
+
+document.documentElement.lang = getLang() === 'en' ? 'en' : 'pt-BR'
 
 const router = createBrowserRouter(routes, {
   basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/',
@@ -31,7 +34,7 @@ startMockApi()
   .catch((error: unknown) => {
     // Sem Service Worker (ex.: navegação privada em alguns navegadores) o app abre
     // e as telas mostram o estado de erro com a opção de tentar de novo.
-    console.error('Não foi possível iniciar a API simulada.', error)
+    console.error(t().app.mockApiError, error)
   })
   .finally(() => {
     root.render(

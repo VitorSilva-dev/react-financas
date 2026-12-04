@@ -11,6 +11,7 @@ import {
 } from '../../domain/schemas'
 import type { ISODate, Transaction } from '../../domain/types'
 import styles from './TransactionForm.module.css'
+import { t } from '../../i18n'
 
 interface TransactionFormProps {
   transaction?: Transaction
@@ -72,20 +73,21 @@ export function TransactionForm({ transaction, defaultDate, onSaved, onCancel }:
         }
       } else {
         setError('root', {
-          message: error instanceof ApiError ? error.message : 'Não foi possível salvar. Tente de novo.',
+          message: error instanceof ApiError ? error.message : t().common.saveError,
         })
       }
     }
   })
 
+  const text = t().form
   return (
     <form className={styles.form} onSubmit={onSubmit} noValidate>
       <fieldset className={styles.kind}>
-        <legend className="visually-hidden">Tipo de lançamento</legend>
+        <legend className="visually-hidden">{text.kindLegend}</legend>
         {(
           [
-            ['expense', 'Saída', 'arrowDown'],
-            ['income', 'Entrada', 'arrowUp'],
+            ['expense', text.expense, 'arrowDown'],
+            ['income', text.income, 'arrowUp'],
           ] as const
         ).map(([value, label, icon]) => (
           <label key={value} className={styles.kindOption} data-kind={value}>
@@ -104,18 +106,18 @@ export function TransactionForm({ transaction, defaultDate, onSaved, onCancel }:
       </fieldset>
 
       <div className="field">
-        <label htmlFor="tx-description">Descrição</label>
+        <label htmlFor="tx-description">{text.description}</label>
         <input className="input" autoComplete="off" {...a11y('description')} {...register('description')} />
         {errorFor('description')}
       </div>
 
       <div className={styles.row}>
         <div className="field">
-          <label htmlFor="tx-amount">Valor (R$)</label>
+          <label htmlFor="tx-amount">{t().common.amountLabel}</label>
           <input
             className={`input tabular ${styles.amount}`}
             inputMode="decimal"
-            placeholder="0,00"
+            placeholder={t().common.amountPlaceholder}
             autoComplete="off"
             {...a11y('amount')}
             {...register('amount')}
@@ -123,16 +125,16 @@ export function TransactionForm({ transaction, defaultDate, onSaved, onCancel }:
           {errorFor('amount')}
         </div>
         <div className="field">
-          <label htmlFor="tx-date">Data</label>
+          <label htmlFor="tx-date">{text.date}</label>
           <input className="input" type="date" {...a11y('date')} {...register('date')} />
           {errorFor('date')}
         </div>
       </div>
 
       <div className="field">
-        <label htmlFor="tx-categoryId">Categoria</label>
+        <label htmlFor="tx-categoryId">{t().common.category}</label>
         <select className="input" {...a11y('categoryId')} {...register('categoryId')} disabled={categories.isPending}>
-          <option value="">{categories.isPending ? 'Carregando categorias…' : 'Escolha uma categoria'}</option>
+          <option value="">{categories.isPending ? text.loadingCategories : text.chooseCategory}</option>
           {options.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -144,7 +146,7 @@ export function TransactionForm({ transaction, defaultDate, onSaved, onCancel }:
 
       <div className="field">
         <label htmlFor="tx-notes">
-          Observação <span className={styles.optional}>(opcional)</span>
+          {text.notes} <span className={styles.optional}>{t().common.optional}</span>
         </label>
         <textarea className="input" rows={2} {...a11y('notes')} {...register('notes')} />
         {errorFor('notes')}
@@ -159,10 +161,10 @@ export function TransactionForm({ transaction, defaultDate, onSaved, onCancel }:
 
       <div className={styles.actions}>
         <button type="button" className="btn btn-quiet" onClick={onCancel}>
-          Cancelar
+          {t().common.cancel}
         </button>
         <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
-          {isSubmitting ? 'Salvando…' : transaction ? 'Salvar alterações' : 'Salvar lançamento'}
+          {isSubmitting ? text.saving : transaction ? text.saveChanges : text.saveTransaction}
         </button>
       </div>
     </form>

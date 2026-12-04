@@ -1,33 +1,39 @@
 import { z } from 'zod'
+import { t } from '../i18n'
 import { isISODate } from './dates'
 import { parseBRL } from './money'
 
 const MAX_AMOUNT = 100_000_000 // R$ 1 milhão, em centavos
 
-/** Campo de valor digitado em reais ("1.234,56") que sai como centavos. */
-const moneyField = (label: string) =>
+/*
+ * As mensagens de erro são funções (`error: () => ...`): o Zod só as lê quando a validação
+ * falha, então elas saem no idioma atual da página.
+ */
+
+/** Campo de valor digitado em reais ("1.234,56" ou "1,234.56") que sai como centavos. */
+const moneyField = (required: () => string) =>
   z
     .string()
     .trim()
-    .min(1, `Informe ${label}.`)
+    .min(1, { error: required })
     .transform((raw, ctx) => {
       const cents = parseBRL(raw)
       if (cents === null) {
-        ctx.addIssue({ code: 'custom', message: 'Use só números, como 1.234,56.' })
+        ctx.addIssue({ code: 'custom', message: t().validation.amountFormat })
         return z.NEVER
       }
       if (cents <= 0) {
-        ctx.addIssue({ code: 'custom', message: 'O valor precisa ser maior que zero.' })
+        ctx.addIssue({ code: 'custom', message: t().validation.amountPositive })
         return z.NEVER
       }
       if (cents > MAX_AMOUNT) {
-        ctx.addIssue({ code: 'custom', message: 'O valor máximo é R$ 1.000.000,00.' })
+        ctx.addIssue({ code: 'custom', message: t().validation.amountMax })
         return z.NEVER
       }
       return cents
     })
 
-const isoDate = z.string().refine(isISODate, 'Informe uma data válida.')
+const isoDate = z.string().refine(isISODate, { error: () => t().validation.dateInvalid })
 
 /* ---------- Lançamentos ---------- */
 
@@ -37,15 +43,18 @@ export const transactionFormSchema = z.object({
   description: z
     .string()
     .trim()
-    .min(2, 'Descreva o lançamento com pelo menos 2 letras.')
-    .max(60, 'Use no máximo 60 caracteres.'),
-  amount: moneyField('o valor'),
-  date: z.string().min(1, 'Informe a data.').pipe(isoDate),
-  categoryId: z.string().min(1, 'Escolha uma categoria.'),
+    .min(2, { error: () => t().validation.descriptionMin })
+    .max(60, { error: () => t().validation.max60 }),
+  amount: moneyField(() => t().validation.amountRequired),
+  date: z
+    .string()
+    .min(1, { error: () => t().validation.dateRequired })
+    .pipe(isoDate),
+  categoryId: z.string().min(1, { error: () => t().validation.categoryRequired }),
   notes: z
     .string()
     .trim()
-    .max(200, 'Use no máximo 200 caracteres.')
+    .max(200, { error: () => t().validation.max200 })
     .transform((v) => (v === '' ? undefined : v)),
 })
 
@@ -65,12 +74,16 @@ export const transactionPayloadSchema = z.object({
 /* ---------- Metas ---------- */
 
 export const goalFormSchema = z.object({
-  name: z.string().trim().min(2, 'Dê um nome à meta.').max(40, 'Use no máximo 40 caracteres.'),
-  target: moneyField('quanto quer juntar'),
+  name: z
+    .string()
+    .trim()
+    .min(2, { error: () => t().validation.goalName })
+    .max(40, { error: () => t().validation.max40 }),
+  target: moneyField(() => t().validation.targetRequired),
   deadline: z
     .string()
     .transform((v) => (v === '' ? null : v))
-    .refine((v) => v === null || isISODate(v), 'Informe uma data válida.'),
+    .refine((v) => v === null || isISODate(v), { error: () => t().validation.dateInvalid }),
 })
 
 export type GoalFormValues = z.input<typeof goalFormSchema>
@@ -83,7 +96,7 @@ export const goalPayloadSchema = z.object({
 })
 
 export const contributionFormSchema = z.object({
-  amount: moneyField('quanto vai guardar'),
+  amount: moneyField(() => t().validation.contributionRequired),
 })
 
 export type ContributionFormValues = z.input<typeof contributionFormSchema>

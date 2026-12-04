@@ -1,10 +1,12 @@
 import { todayISO } from '../domain/dates'
 import type { Database } from './database'
 import { createSeed } from './seed'
+import { getLang } from '../i18n'
 
 export type { Database }
 
-const STORAGE_KEY = 'caderneta:dados:v1'
+// Cada idioma guarda os seus dados de exemplo (descrições e categorias já traduzidas).
+const storageKey = () => (getLang() === 'pt' ? 'caderneta:dados:v1' : `caderneta:dados:v1:${getLang()}`)
 
 let db: Database | null = null
 
@@ -17,7 +19,7 @@ function storage(): Storage | null {
 }
 
 function load(): Database {
-  const raw = storage()?.getItem(STORAGE_KEY)
+  const raw = storage()?.getItem(storageKey())
   if (raw) {
     try {
       const parsed = JSON.parse(raw) as Database
@@ -36,7 +38,7 @@ export function getDb(): Database {
 }
 
 export function persist(): void {
-  if (db) storage()?.setItem(STORAGE_KEY, JSON.stringify(db))
+  if (db) storage()?.setItem(storageKey(), JSON.stringify(db))
 }
 
 export function nextId(prefix: string): string {

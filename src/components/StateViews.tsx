@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { errorMessage } from '../api/client'
 import { Icon } from './Icon'
 import styles from './StateViews.module.css'
+import { t } from '../i18n'
 
 interface ErrorStateProps {
   title?: string
@@ -10,7 +11,7 @@ interface ErrorStateProps {
   compact?: boolean
 }
 
-export function ErrorState({ title = 'Não deu para carregar', error, onRetry, compact }: ErrorStateProps) {
+export function ErrorState({ title = t().common.loadError, error, onRetry, compact }: ErrorStateProps) {
   return (
     <div className={styles.error} data-compact={compact || undefined} role="alert">
       <Icon name="alert" size={22} className={styles.errorIcon} />
@@ -20,7 +21,7 @@ export function ErrorState({ title = 'Não deu para carregar', error, onRetry, c
       </div>
       <button type="button" className="btn btn-quiet" onClick={onRetry}>
         <Icon name="refresh" size={18} />
-        Tentar de novo
+        {t().common.retry}
       </button>
     </div>
   )
@@ -48,7 +49,7 @@ export function Skeleton({ height = '1rem', width = '100%', radius }: { height?:
 }
 
 /** Texto para leitor de tela enquanto o conteúdo carrega. */
-export function LoadingLabel({ children = 'Carregando…' }: { children?: string }) {
+export function LoadingLabel({ children = t().common.loading }: { children?: string }) {
   return (
     <output className="visually-hidden">{children}</output>
   )

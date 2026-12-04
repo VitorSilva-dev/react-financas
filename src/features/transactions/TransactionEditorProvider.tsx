@@ -8,6 +8,7 @@ import type { Transaction } from '../../domain/types'
 import { useMonth } from '../../hooks/useMonth'
 import { TransactionEditorContext, type TransactionEditor } from './editorContext'
 import { TransactionForm } from './TransactionForm'
+import { t } from '../../i18n'
 
 type EditorState = { mode: 'new' } | { mode: 'edit'; transaction: Transaction } | null
 
@@ -30,7 +31,7 @@ export function TransactionEditorProvider({ children }: { children: ReactNode })
     (transaction: Transaction) => {
       const { id: _id, ...input } = transaction
       restoreTransaction({ input }).then(
-        () => toast({ message: 'Lançamento restaurado.' }),
+        () => toast({ message: t().editor.restored }),
         (error: unknown) => toast({ message: errorMessage(error), tone: 'error' }),
       )
     },
@@ -42,10 +43,10 @@ export function TransactionEditorProvider({ children }: { children: ReactNode })
       deleteTransaction(transaction).then(
         () =>
           toast({
-            message: `“${transaction.description}” excluído.`,
-            action: { label: 'Desfazer', onClick: () => restore(transaction) },
+            message: t().editor.deleted(transaction.description),
+            action: { label: t().editor.undo, onClick: () => restore(transaction) },
           }),
-        (error: unknown) => toast({ message: `Não foi possível excluir. ${errorMessage(error)}`, tone: 'error' }),
+        (error: unknown) => toast({ message: t().editor.deleteFailed(errorMessage(error)), tone: 'error' }),
       )
     },
     [deleteTransaction, restore, toast],
@@ -66,7 +67,7 @@ export function TransactionEditorProvider({ children }: { children: ReactNode })
   return (
     <TransactionEditorContext.Provider value={editor}>
       {children}
-      <Dialog open={state !== null} title={editing ? 'Editar lançamento' : 'Novo lançamento'} onClose={close}>
+      <Dialog open={state !== null} title={editing ? t().editor.editTitle : t().editor.newTitle} onClose={close}>
         {state && (
           <TransactionForm
             key={editing?.id ?? 'new'}
@@ -75,7 +76,7 @@ export function TransactionEditorProvider({ children }: { children: ReactNode })
             onCancel={close}
             onSaved={() => {
               close()
-              toast({ message: editing ? 'Alterações salvas.' : 'Lançamento salvo.' })
+              toast({ message: editing ? t().editor.changesSaved : t().editor.saved })
             }}
           />
         )}

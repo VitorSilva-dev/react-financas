@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { formatBRL, percent } from '../../domain/money'
 import type { Category, MonthSummary } from '../../domain/types'
 import styles from './MonthRuler.module.css'
+import { t } from '../../i18n'
 
 interface Part {
   id: string
@@ -24,12 +25,13 @@ interface MonthRulerProps {
  * Quando os gastos passam da renda, a faixa vira o total gasto e uma marca mostra onde a renda acabou.
  */
 export function MonthRuler({ summary, categories }: MonthRulerProps) {
+  const text = t().ruler
   const [active, setActive] = useState<string | null>(null)
   const base = Math.max(summary.income, summary.expense)
   // Com sobra, cada parte é % da renda; com déficit, % do total gasto (nunca passa de 100%).
   const deficit = summary.expense > summary.income
   const shareBase = deficit ? summary.expense : summary.income
-  const shareSuffix = deficit ? 'dos gastos' : 'da renda'
+  const shareSuffix = deficit ? text.shareOfExpense : text.shareOfIncome
   const totals = new Map(summary.byCategory.map((c) => [c.categoryId, c.total]))
   const monthParam = `mes=${summary.month}`
 
@@ -50,7 +52,7 @@ export function MonthRuler({ summary, categories }: MonthRulerProps) {
 
   const leftover = summary.income - summary.expense
   if (leftover > 0) {
-    parts.push({ id: 'sobrou', name: 'Sobrou', value: leftover, share: percent(leftover, summary.income), slot: 'leftover' })
+    parts.push({ id: 'sobrou', name: text.leftover, value: leftover, share: percent(leftover, summary.income), slot: 'leftover' })
   }
 
   const incomeMark = deficit && summary.income > 0 ? (summary.income / base) * 100 : null
@@ -63,7 +65,7 @@ export function MonthRuler({ summary, categories }: MonthRulerProps) {
   return (
     <figure className={styles.ruler} aria-labelledby="regua-titulo">
       <figcaption id="regua-titulo" className={styles.caption}>
-        {deficit ? 'Gastos do mês por categoria' : 'Para onde foi a renda do mês'}
+        {deficit ? text.captionDeficit : text.captionIncome}
       </figcaption>
 
       <div className={styles.track} data-dimmed={active ? '' : undefined} onMouseLeave={() => setActive(null)}>
@@ -88,7 +90,7 @@ export function MonthRuler({ summary, categories }: MonthRulerProps) {
             onBlur: () => setActive(null),
           }
           return p.href ? (
-            <Link key={p.id} to={p.href} aria-label={`${describe(p)}. Ver lançamentos`} {...common}>
+            <Link key={p.id} to={p.href} aria-label={`${describe(p)}. ${text.seeTransactions}`} {...common}>
               {content}
             </Link>
           ) : (
@@ -108,16 +110,16 @@ export function MonthRuler({ summary, categories }: MonthRulerProps) {
             <strong>{activePart.name}</strong> {formatBRL(activePart.value)}, {shareLabel(activePart)}
           </>
         ) : incomeMark !== null ? (
-          'A linha preta marca onde a renda do mês acabou.'
+          text.incomeMarkHint
         ) : (
           <>
-            <span className={styles.hintPointer}>Passe o mouse ou o foco numa categoria para ver o valor.</span>
-            <span className={styles.hintTouch}>Toque numa categoria para ver os lançamentos dela.</span>
+            <span className={styles.hintPointer}>{text.hintPointer}</span>
+            <span className={styles.hintTouch}>{text.hintTouch}</span>
           </>
         )}
       </p>
 
-      <ul className={styles.legend} aria-label="Categorias">
+      <ul className={styles.legend} aria-label={text.categoriesLabel}>
         {parts.map((p) => (
           <li
             key={p.id}
@@ -143,13 +145,13 @@ export function MonthRuler({ summary, categories }: MonthRulerProps) {
       </ul>
 
       <details className={styles.table}>
-        <summary>Ver em tabela</summary>
+        <summary>{t().common.seeAsTable}</summary>
         <table>
-          <caption className="visually-hidden">Gastos por categoria</caption>
+          <caption className="visually-hidden">{text.tableCaption}</caption>
           <thead>
             <tr>
-              <th scope="col">Categoria</th>
-              <th scope="col">Valor</th>
+              <th scope="col">{t().common.category}</th>
+              <th scope="col">{t().common.value}</th>
               <th scope="col">% {shareSuffix}</th>
             </tr>
           </thead>

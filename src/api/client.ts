@@ -1,4 +1,5 @@
 import { API_ROOT } from './config'
+import { t } from '../i18n'
 
 /** Erro de API com status e erros por campo (respostas 422). */
 export class ApiError extends Error {
@@ -29,7 +30,7 @@ export async function request<T>(path: string, init: RequestInit & { query?: Que
       headers: { 'Content-Type': 'application/json', ...rest.headers },
     })
   } catch {
-    throw new ApiError(0, 'Sem conexão. Confira a internet e tente de novo.')
+    throw new ApiError(0, t().api.offline)
   }
 
   if (!response.ok) {
@@ -37,7 +38,7 @@ export async function request<T>(path: string, init: RequestInit & { query?: Que
       message?: string
       fieldErrors?: Record<string, string>
     }
-    throw new ApiError(response.status, body.message ?? `Erro ${response.status} ao falar com o servidor.`, body.fieldErrors)
+    throw new ApiError(response.status, body.message ?? t().api.httpError(response.status), body.fieldErrors)
   }
   if (response.status === 204) return undefined as T
   return (await response.json()) as T
@@ -48,5 +49,5 @@ export const json = (body: unknown) => JSON.stringify(body)
 /** Mensagem para a pessoa a partir de qualquer erro. */
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message
-  return 'Algo deu errado ao carregar os dados.'
+  return t().api.generic
 }

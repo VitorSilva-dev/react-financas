@@ -4,6 +4,7 @@ import { formatBRL, formatBRLCompact } from '../../domain/money'
 import type { MonthKey, MonthSummary } from '../../domain/types'
 import { useElementWidth } from '../../hooks/useElementWidth'
 import styles from './CashflowChart.module.css'
+import { t } from '../../i18n'
 
 interface CashflowChartProps {
   series: MonthSummary['series']
@@ -50,28 +51,28 @@ export function CashflowChart({ series, selected, onSelect }: CashflowChartProps
 
   return (
     <div className={styles.chart}>
-      <ul className={styles.legend} aria-label="Legenda">
+      <ul className={styles.legend} aria-label={t().chart.legend}>
         <li>
-          <span className={styles.key} data-kind="income" aria-hidden="true" /> Entradas
+          <span className={styles.key} data-kind="income" aria-hidden="true" /> {t().common.income}
         </li>
         <li>
-          <span className={styles.key} data-kind="expense" aria-hidden="true" /> Saídas
+          <span className={styles.key} data-kind="expense" aria-hidden="true" /> {t().common.expense}
         </li>
       </ul>
 
       <div ref={ref} className={styles.plot} onMouseLeave={() => setHover(null)}>
         <svg width={width} height={HEIGHT} aria-hidden="true" className={styles.svg}>
-          {ticks.map((t) => (
-            <g key={t}>
+          {ticks.map((tick) => (
+            <g key={tick}>
               <line
                 x1={MARGIN.left}
                 x2={MARGIN.left + innerW}
-                y1={y(t)}
-                y2={y(t)}
-                className={t === 0 ? styles.baseline : styles.grid}
+                y1={y(tick)}
+                y2={y(tick)}
+                className={tick === 0 ? styles.baseline : styles.grid}
               />
-              <text x={MARGIN.left - 10} y={y(t)} dy="0.32em" textAnchor="end" className={styles.tick}>
-                {t === 0 ? 'R$ 0' : formatBRLCompact(t)}
+              <text x={MARGIN.left - 10} y={y(tick)} dy="0.32em" textAnchor="end" className={styles.tick}>
+                {tick === 0 ? formatBRLCompact(0) : formatBRLCompact(tick)}
               </text>
             </g>
           ))}
@@ -101,7 +102,7 @@ export function CashflowChart({ series, selected, onSelect }: CashflowChartProps
               type="button"
               className={styles.hit}
               aria-current={s.month === selected ? 'date' : undefined}
-              aria-label={`${monthLabel(s.month)}: entradas ${formatBRL(s.income)}, saídas ${formatBRL(s.expense)}. Ver este mês`}
+              aria-label={t().chart.hitLabel(monthLabel(s.month), formatBRL(s.income), formatBRL(s.expense))}
               onMouseEnter={() => setHover(i)}
               onFocus={() => setHover(i)}
               onBlur={() => setHover(null)}
@@ -123,18 +124,18 @@ export function CashflowChart({ series, selected, onSelect }: CashflowChartProps
             <dl>
               <div>
                 <dt>
-                  <span className={styles.key} data-kind="income" /> Entradas
+                  <span className={styles.key} data-kind="income" /> {t().common.income}
                 </dt>
                 <dd className="tabular">{formatBRL(active.income)}</dd>
               </div>
               <div>
                 <dt>
-                  <span className={styles.key} data-kind="expense" /> Saídas
+                  <span className={styles.key} data-kind="expense" /> {t().common.expense}
                 </dt>
                 <dd className="tabular">{formatBRL(active.expense)}</dd>
               </div>
               <div className={styles.tooltipNet}>
-                <dt>Saldo</dt>
+                <dt>{t().common.balance}</dt>
                 <dd className="tabular">{formatBRL(active.income - active.expense)}</dd>
               </div>
             </dl>
@@ -143,14 +144,14 @@ export function CashflowChart({ series, selected, onSelect }: CashflowChartProps
       </div>
 
       <details className={styles.table}>
-        <summary>Ver em tabela</summary>
+        <summary>{t().common.seeAsTable}</summary>
         <table>
-          <caption className="visually-hidden">Entradas e saídas por mês</caption>
+          <caption className="visually-hidden">{t().chart.tableCaption}</caption>
           <thead>
             <tr>
-              <th scope="col">Mês</th>
-              <th scope="col">Entradas</th>
-              <th scope="col">Saídas</th>
+              <th scope="col">{t().common.month}</th>
+              <th scope="col">{t().common.income}</th>
+              <th scope="col">{t().common.expense}</th>
               <th scope="col">Saldo</th>
             </tr>
           </thead>

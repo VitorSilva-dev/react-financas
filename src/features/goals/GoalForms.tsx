@@ -14,6 +14,7 @@ import {
 } from '../../domain/schemas'
 import type { Goal } from '../../domain/types'
 import styles from './GoalForms.module.css'
+import { t } from '../../i18n'
 
 const describedBy = (id: string, hasError: boolean, hint?: string) =>
   [hasError ? `${id}-error` : null, hint ?? null].filter(Boolean).join(' ') || undefined
@@ -29,7 +30,7 @@ function RootError({ message }: { message?: string }) {
 }
 
 const apiMessage = (error: unknown) =>
-  error instanceof ApiError ? error.message : 'Não foi possível salvar. Tente de novo.'
+  error instanceof ApiError ? error.message : t().common.saveError
 
 /* ---------- Nova meta ---------- */
 
@@ -56,11 +57,11 @@ export function GoalForm({ onSaved, onCancel }: { onSaved: (goal: Goal) => void;
   return (
     <form className={styles.form} onSubmit={onSubmit} noValidate>
       <div className="field">
-        <label htmlFor="goal-name">Nome da meta</label>
+        <label htmlFor="goal-name">{t().goalForm.name}</label>
         <input
           id="goal-name"
           className="input"
-          placeholder="Ex.: Troca do celular"
+          placeholder={t().goalForm.namePlaceholder}
           autoComplete="off"
           aria-invalid={errors.name ? true : undefined}
           aria-describedby={describedBy('goal-name', !!errors.name)}
@@ -74,12 +75,12 @@ export function GoalForm({ onSaved, onCancel }: { onSaved: (goal: Goal) => void;
       </div>
       <div className={styles.row}>
         <div className="field">
-          <label htmlFor="goal-target">Quanto quer juntar (R$)</label>
+          <label htmlFor="goal-target">{t().goalForm.target}</label>
           <input
             id="goal-target"
             className="input tabular"
             inputMode="decimal"
-            placeholder="0,00"
+            placeholder={t().common.amountPlaceholder}
             autoComplete="off"
             aria-invalid={errors.target ? true : undefined}
             aria-describedby={describedBy('goal-target', !!errors.target)}
@@ -93,7 +94,7 @@ export function GoalForm({ onSaved, onCancel }: { onSaved: (goal: Goal) => void;
         </div>
         <div className="field">
           <label htmlFor="goal-deadline">
-            Prazo <span className={styles.optional}>(opcional)</span>
+            {t().goalForm.deadline} <span className={styles.optional}>{t().common.optional}</span>
           </label>
           <input
             id="goal-deadline"
@@ -104,7 +105,7 @@ export function GoalForm({ onSaved, onCancel }: { onSaved: (goal: Goal) => void;
             {...register('deadline')}
           />
           <p id="goal-deadline-hint" className="hint">
-            Com prazo, a Caderneta calcula quanto guardar por mês.
+            {t().goalForm.deadlineHint}
           </p>
           {errors.deadline && (
             <p id="goal-deadline-error" className="field-error">
@@ -116,10 +117,10 @@ export function GoalForm({ onSaved, onCancel }: { onSaved: (goal: Goal) => void;
       <RootError message={errors.root?.message} />
       <div className={styles.actions}>
         <button type="button" className="btn btn-quiet" onClick={onCancel}>
-          Cancelar
+          {t().common.cancel}
         </button>
         <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
-          {isSubmitting ? 'Criando…' : 'Criar meta'}
+          {isSubmitting ? t().goalForm.creating : t().goalForm.create}
         </button>
       </div>
     </form>
@@ -160,19 +161,19 @@ export function ContributionForm({
   return (
     <form className={styles.form} onSubmit={onSubmit} noValidate>
       <div className="field">
-        <label htmlFor="contribution-amount">Valor (R$)</label>
+        <label htmlFor="contribution-amount">{t().common.amountLabel}</label>
         <input
           id="contribution-amount"
           className={`input tabular ${styles.amount}`}
           inputMode="decimal"
-          placeholder="0,00"
+          placeholder={t().common.amountPlaceholder}
           autoComplete="off"
           aria-invalid={errors.amount ? true : undefined}
           aria-describedby={describedBy('contribution-amount', !!errors.amount, 'contribution-hint')}
           {...register('amount')}
         />
         <p id="contribution-hint" className="hint">
-          {remaining > 0 ? `Faltam ${formatBRL(remaining)} para a meta.` : 'A meta já foi alcançada; o valor fica como extra.'}
+          {remaining > 0 ? t().goalForm.remaining(formatBRL(remaining)) : t().goalForm.reachedHint}
         </p>
         {errors.amount && (
           <p id="contribution-amount-error" className="field-error">
@@ -183,10 +184,10 @@ export function ContributionForm({
       <RootError message={errors.root?.message} />
       <div className={styles.actions}>
         <button type="button" className="btn btn-quiet" onClick={onCancel}>
-          Cancelar
+          {t().common.cancel}
         </button>
         <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
-          {isSubmitting ? 'Guardando…' : 'Guardar'}
+          {isSubmitting ? t().goalForm.saving : t().goalForm.save}
         </button>
       </div>
     </form>

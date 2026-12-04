@@ -1,7 +1,8 @@
-import { CATEGORIES } from '../domain/categories'
+import { categoriesFor } from '../domain/categories'
 import { daysInMonth, monthRange, shiftMonth, toISODate } from '../domain/dates'
 import type { Goal, ISODate, Kind, MonthKey, Transaction } from '../domain/types'
 import type { Database } from './database'
+import { getLang } from '../i18n'
 
 /** PRNG determinístico (mulberry32): os dados de exemplo são sempre os mesmos para a mesma data. */
 function createRandom(seed: number) {
@@ -52,7 +53,50 @@ const RECIPES: Recipe[] = [
 
 export const SEED_MONTHS = 6
 
+/** Descrições e nomes de metas em inglês (os dados de exemplo são escritos em português). */
+const EN: Record<string, string> = {
+  'Salário': 'Salary',
+  'Projeto de site': 'Website project',
+  'Consultoria': 'Consulting',
+  'Ajuste em landing page': 'Landing page fixes',
+  'Rendimento da poupança': 'Savings interest',
+  'Aluguel': 'Rent',
+  'Conta de luz': 'Electricity bill',
+  'Internet': 'Internet',
+  'Supermercado': 'Supermarket',
+  'Feira de sábado': 'Saturday market',
+  'Hortifruti': 'Fruit and vegetables',
+  'Atacado do mês': 'Monthly bulk shopping',
+  'Padaria': 'Bakery',
+  'Combustível': 'Fuel',
+  'Corrida de aplicativo': 'Ride-hailing trip',
+  'Estacionamento': 'Parking',
+  'Recarga do bilhete': 'Transit card top-up',
+  'Plano de saúde': 'Health insurance',
+  'Farmácia': 'Pharmacy',
+  'Consulta no dentista': 'Dentist appointment',
+  'Cinema': 'Movies',
+  'Show': 'Concert',
+  'Passeio de fim de semana': 'Weekend outing',
+  'Ingresso de teatro': 'Theater ticket',
+  'Delivery': 'Food delivery',
+  'Almoço perto do trabalho': 'Lunch near work',
+  'Pizza de sexta': 'Friday pizza',
+  'Café da tarde': 'Afternoon coffee',
+  'Streaming de vídeo': 'Video streaming',
+  'Streaming de música': 'Music streaming',
+  'Armazenamento na nuvem': 'Cloud storage',
+  'Curso de inglês': 'English course',
+  'Livro técnico': 'Technical book',
+  'Curso on-line': 'Online course',
+  'Reserva de emergência': 'Emergency fund',
+  'Viagem para o Nordeste': 'Trip to northeast Brazil',
+  'Notebook novo': 'New laptop',
+}
+
 export function createSeed(today: ISODate): Database {
+  const lang = getLang()
+  const tr = (text: string) => (lang === 'en' ? (EN[text] ?? text) : text)
   const random = createRandom(20261202)
   const int = (min: number, max: number) => Math.floor(random() * (max - min + 1)) + min
   const pick = <T,>(list: T[]) => list[int(0, list.length - 1)] as T
@@ -79,7 +123,7 @@ export function createSeed(today: ISODate): Database {
         const reais = min === max ? min : min + random() * (max - min)
         transactions.push({
           id: nextId('t'),
-          description: pick(r.names),
+          description: tr(pick(r.names)),
           amount: Math.round(reais * 100),
           kind: r.kind,
           categoryId: r.categoryId,
@@ -97,6 +141,7 @@ export function createSeed(today: ISODate): Database {
   })
   const goal = (g: Omit<Goal, 'id' | 'saved'>): Goal => ({
     ...g,
+    name: tr(g.name),
     id: nextId('g'),
     saved: g.contributions.reduce((sum, c) => sum + c.amount, 0),
   })
@@ -126,5 +171,5 @@ export function createSeed(today: ISODate): Database {
   ]
 
   transactions.sort((a, b) => b.date.localeCompare(a.date))
-  return { version: 1, seededOn: toISODate(new Date()), seq, categories: CATEGORIES, transactions, goals }
+  return { version: 1, seededOn: toISODate(new Date()), seq, categories: categoriesFor(lang), transactions, goals }
 }

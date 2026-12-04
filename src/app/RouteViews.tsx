@@ -1,12 +1,13 @@
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router'
 import styles from './RouteViews.module.css'
+import { t } from '../i18n'
 
 export function NotFound() {
   return (
     <div className={styles.box}>
-      <p>Esse endereço não existe na Caderneta.</p>
+      <p>{t().app.notFound}</p>
       <Link to="/" className="btn btn-primary">
-        Ir para o painel
+        {t().app.goDashboard}
       </Link>
     </div>
   )
@@ -22,11 +23,11 @@ export function RouteError() {
       : null
   return (
     <main className={`${styles.box} ${styles.crash}`}>
-      <h1>A tela travou</h1>
-      <p>Um erro inesperado impediu a página de abrir. Recarregue para tentar de novo.</p>
+      <h1>{t().app.crashTitle}</h1>
+      <p>{t().app.crashBody}</p>
       {detail && <code>{detail}</code>}
       <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
-        Recarregar
+        {t().app.reload}
       </button>
     </main>
   )

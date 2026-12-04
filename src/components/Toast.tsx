@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Icon } from './Icon'
 import { ToastContext, type ToastInput } from './toastContext'
 import styles from './Toast.module.css'
+import { t } from '../i18n'
 
 interface ToastItem extends ToastInput {
   id: number
@@ -15,7 +16,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const nextId = useRef(0)
 
   const dismiss = useCallback((id: number) => {
-    setToasts((list) => list.filter((t) => t.id !== id))
+    setToasts((list) => list.filter((item) => item.id !== id))
   }, [])
 
   const show = useCallback(
@@ -51,7 +52,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 {toast.action.label}
               </button>
             )}
-            <button type="button" className={styles.close} onClick={() => dismiss(toast.id)} aria-label="Fechar aviso">
+            <button type="button" className={styles.close} onClick={() => dismiss(toast.id)} aria-label={t().toast.dismiss}>
               <Icon name="close" size={16} />
             </button>
           </div>

@@ -12,17 +12,19 @@ import { useMonth } from '../hooks/useMonth'
 import { useTheme } from '../hooks/useTheme'
 import { currentMonth } from '../domain/dates'
 import styles from './AppShell.module.css'
+import { t, type Messages } from '../i18n'
 
 export interface RouteHandle {
-  title: string
+  /** Chave do título em `t().app.pages` */
+  page: keyof Messages['app']['pages']
   /** A página depende do mês selecionado (mostra o seletor de mês). */
   monthly?: boolean
 }
 
-const NAV: { to: string; label: string; icon: IconName; monthly: boolean }[] = [
-  { to: '/', label: 'Painel', icon: 'panel', monthly: true },
-  { to: '/lancamentos', label: 'Lançamentos', icon: 'list', monthly: true },
-  { to: '/metas', label: 'Metas', icon: 'target', monthly: false },
+const NAV: { to: string; page: keyof Messages['app']['pages']; icon: IconName; monthly: boolean }[] = [
+  { to: '/', page: 'dashboard', icon: 'panel', monthly: true },
+  { to: '/lancamentos', page: 'transactions', icon: 'list', monthly: true },
+  { to: '/metas', page: 'goals', icon: 'target', monthly: false },
 ]
 
 export function AppShell() {
@@ -36,7 +38,8 @@ export function AppShell() {
 function Shell() {
   const matches = useMatches()
   const handle = matches.at(-1)?.handle as RouteHandle | undefined
-  const title = handle?.title ?? 'Caderneta'
+  const text = t().app
+  const title = handle ? text.pages[handle.page] : text.brand
   const editor = useTransactionEditor()
   const [month] = useMonth()
   const [resetOpen, setResetOpen] = useState(false)
@@ -60,14 +63,15 @@ function Shell() {
   return (
     <div className={styles.shell}>
       <a href="#conteudo" className={styles.skip}>
-        Pular para o conteúdo
+        {text.skip}
       </a>
 
       <header className={styles.topbar}>
         <Brand />
         <div className={styles.topbarTools}>
+          <LanguageLink />
           <ThemeButton />
-          <button type="button" className="icon-btn" onClick={() => setResetOpen(true)} aria-label="Restaurar dados de exemplo">
+          <button type="button" className="icon-btn" onClick={() => setResetOpen(true)} aria-label={text.resetData}>
             <Icon name="refresh" />
           </button>
         </div>
@@ -75,7 +79,7 @@ function Shell() {
 
       <aside className={styles.rail}>
         <Brand />
-        <nav aria-label="Principal" className={styles.nav}>
+        <nav aria-label={text.navLabel} className={styles.nav}>
           <ul>
             {NAV.map((item) => (
               <li key={item.to}>
@@ -85,7 +89,7 @@ function Shell() {
                   className={({ isActive }) => `${styles.navLink} ${isActive ? styles.active : ''}`}
                 >
                   <Icon name={item.icon} />
-                  <span>{item.label}</span>
+                  <span>{text.pages[item.page]}</span>
                 </NavLink>
               </li>
             ))}
@@ -93,11 +97,12 @@ function Shell() {
         </nav>
         <div className={styles.railFooter}>
           <ThemeButton withLabel />
+          <LanguageLink withLabel />
           <button type="button" className={styles.railButton} onClick={() => setResetOpen(true)}>
             <Icon name="refresh" size={18} />
-            Restaurar dados de exemplo
+            {text.resetData}
           </button>
-          <p className={styles.note}>Os dados ficam só neste navegador.</p>
+          <p className={styles.note}>{text.dataNote}</p>
         </div>
       </aside>
 
@@ -111,7 +116,7 @@ function Shell() {
               <MonthPicker />
               <button type="button" className={`btn btn-primary ${styles.newButton}`} onClick={editor.openNew}>
                 <Icon name="plus" size={18} />
-                <span>Novo lançamento</span>
+                <span>{t().common.newTransaction}</span>
               </button>
             </div>
           )}
@@ -135,7 +140,7 @@ function Brand() {
         <rect x="6" y="18" width="20" height="2" rx="1" fill="#f2d9ea" opacity=".55" />
         <rect x="6" y="22.5" width="13" height="2" rx="1" fill="#f2d9ea" opacity=".55" />
       </svg>
-      Caderneta
+      {t().app.brand}
     </p>
   )
 }
@@ -149,11 +154,39 @@ function ThemeButton({ withLabel = false }: { withLabel?: boolean }) {
       className={withLabel ? styles.railButton : 'icon-btn'}
       onClick={toggle}
       aria-pressed={dark}
-      aria-label={withLabel ? undefined : 'Tema escuro'}
+      aria-label={withLabel ? undefined : t().app.darkTheme}
     >
       <Icon name={dark ? 'moon' : 'sun'} size={withLabel ? 18 : 20} />
-      {withLabel && 'Tema escuro'}
+      {withLabel && t().app.darkTheme}
     </button>
+  )
+}
+
+/** Link para a mesma página no outro idioma (recarrega o app; a escolha fica salva). */
+function LanguageLink({ withLabel = false }: { withLabel?: boolean }) {
+  const other = t().app.otherLanguage
+  const { pathname, search, hash } = useLocation()
+  const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
+  const params = new URLSearchParams(search)
+  params.set('lang', other.code)
+  const href = `${basename}${pathname}?${params}${hash}`
+  return (
+    <a
+      href={href}
+      hrefLang={other.code}
+      lang={other.code === 'pt' ? 'pt-BR' : 'en'}
+      className={withLabel ? styles.railButton : 'icon-btn'}
+      aria-label={withLabel ? undefined : other.aria}
+    >
+      {withLabel ? (
+        <>
+          <Icon name="globe" size={18} />
+          {other.label}
+        </>
+      ) : (
+        <span className={styles.langCode}>{other.code.toUpperCase()}</span>
+      )}
+    </a>
   )
 }
 
@@ -161,12 +194,12 @@ function ResetDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
   const reset = useResetData()
   const toast = useToast()
   return (
-    <Dialog open={open} title="Restaurar dados de exemplo?" onClose={onClose} size="small">
+    <Dialog open={open} title={t().app.resetTitle} onClose={onClose} size="small">
       <div className={styles.resetBody}>
-        <p>Os lançamentos e metas que você criou ou mudou serão substituídos pelos dados de exemplo.</p>
+        <p>{t().app.resetBody}</p>
         <div className={styles.resetActions}>
           <button type="button" className="btn btn-quiet" onClick={onClose}>
-            Cancelar
+            {t().common.cancel}
           </button>
           <button
             type="button"
@@ -176,13 +209,13 @@ function ResetDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
               reset.mutate(undefined, {
                 onSuccess: () => {
                   onClose()
-                  toast({ message: 'Dados de exemplo restaurados.' })
+                  toast({ message: t().app.resetDone })
                 },
                 onError: (error) => toast({ message: errorMessage(error), tone: 'error' }),
               })
             }
           >
-            {reset.isPending ? 'Restaurando…' : 'Restaurar dados'}
+            {reset.isPending ? t().app.resetting : t().app.resetConfirm}
           </button>
         </div>
       </div>

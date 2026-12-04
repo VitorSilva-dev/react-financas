@@ -14,6 +14,7 @@ import { TransactionList } from '../transactions/TransactionList'
 import { CashflowChart } from './CashflowChart'
 import styles from './DashboardPage.module.css'
 import { MonthRuler } from './MonthRuler'
+import { renderTemplate, t } from '../../i18n'
 
 export function DashboardPage() {
   const [month, setMonth] = useMonth()
@@ -25,27 +26,27 @@ export function DashboardPage() {
     <div className={styles.page}>
       <section
         className={styles.hero}
-        aria-label="Resumo do mês"
+        aria-label={t().dashboard.summaryLabel}
         aria-busy={summary.isPlaceholderData || undefined}
         data-stale={summary.isPlaceholderData || undefined}
       >
         {summary.isPending || categories.isPending ? (
           <HeroSkeleton />
         ) : summary.isError ? (
-          <ErrorState title="Não deu para carregar o resumo do mês" error={summary.error} onRetry={() => summary.refetch()} />
+          <ErrorState title={t().dashboard.summaryError} error={summary.error} onRetry={() => summary.refetch()} />
         ) : categories.isError ? (
-          <ErrorState title="Não deu para carregar as categorias" error={categories.error} onRetry={() => categories.refetch()} />
+          <ErrorState title={t().dashboard.categoriesError} error={categories.error} onRetry={() => categories.refetch()} />
         ) : summary.data.income === 0 && summary.data.expense === 0 ? (
           <EmptyState
-            title={`Nada lançado em ${monthLabel(month)}`}
+            title={t().dashboard.emptyTitle(monthLabel(month))}
             action={
               <button type="button" className="btn btn-primary" onClick={editor.openNew}>
                 <Icon name="plus" size={18} />
-                Novo lançamento
+                {t().common.newTransaction}
               </button>
             }
           >
-            Registre o salário e os primeiros gastos para ver para onde vai o dinheiro.
+            {t().dashboard.emptyBody}
           </EmptyState>
         ) : (
           <>
@@ -62,7 +63,7 @@ export function DashboardPage() {
           data-stale={summary.isPlaceholderData || undefined}
         >
           <h2 id="fluxo-titulo" className={styles.panelTitle}>
-            Entradas e saídas nos últimos 6 meses
+            {t().dashboard.cashflowTitle}
           </h2>
           {summary.isPending ? (
             <Skeleton height="220px" />
@@ -86,16 +87,19 @@ function Headline({ summary }: { summary: MonthSummary }) {
   const isCurrent = summary.month === currentMonth()
   const name = monthName(summary.month)
   const positive = summary.balance >= 0
+  const text = t().dashboard
   return (
     <div className={styles.headline}>
       <p className={styles.sentence}>
-        {isCurrent ? `Até agora, em ${name}, entraram ` : `Em ${name} entraram `}
-        <Figure value={summary.income} kind="income" /> e saíram <Figure value={summary.expense} kind="expense" />.
+        {renderTemplate(isCurrent ? text.headlineCurrent(name) : text.headlinePast(name), {
+          income: <Figure value={summary.income} kind="income" />,
+          expense: <Figure value={summary.expense} kind="expense" />,
+        })}
       </p>
       <p className={styles.result} data-positive={positive || undefined}>
-        {positive ? 'Sobraram ' : 'Faltaram '}
-        <Figure value={Math.abs(summary.balance)} kind={positive ? 'income' : 'expense'} />
-        {positive ? '.' : ': os gastos passaram da renda.'}
+        {renderTemplate(positive ? text.resultLeftover : text.resultShort, {
+          amount: <Figure value={Math.abs(summary.balance)} kind={positive ? 'income' : 'expense'} />,
+        })}
       </p>
     </div>
   )
@@ -112,7 +116,7 @@ function Figure({ value, kind }: { value: number; kind: 'income' | 'expense' }) 
 function HeroSkeleton() {
   return (
     <div className={styles.headline}>
-      <LoadingLabel>Carregando resumo do mês…</LoadingLabel>
+      <LoadingLabel>{t().dashboard.loadingSummary}</LoadingLabel>
       <Skeleton height="2.75rem" width="min(36rem, 100%)" />
       <Skeleton height="2.75rem" width="min(22rem, 80%)" />
       <Skeleton height="28px" />
@@ -129,10 +133,10 @@ function GoalsPeek() {
     <section className={styles.panel} aria-labelledby="metas-titulo">
       <div className={styles.panelHead}>
         <h2 id="metas-titulo" className={styles.panelTitle}>
-          Metas em andamento
+          {t().dashboard.goalsTitle}
         </h2>
         <Link to="/metas" className={styles.more}>
-          Ver metas
+          {t().dashboard.seeGoals}
         </Link>
       </div>
       {goals.isPending ? (
@@ -144,7 +148,7 @@ function GoalsPeek() {
       ) : goals.isError ? (
         <ErrorState compact error={goals.error} onRetry={() => goals.refetch()} />
       ) : open.length === 0 ? (
-        <p className={styles.muted}>Nenhuma meta em andamento.</p>
+        <p className={styles.muted}>{t().dashboard.noOpenGoals}</p>
       ) : (
         <ul className={styles.goalList}>
           {open.slice(0, 3).map((goal) => {
@@ -155,7 +159,7 @@ function GoalsPeek() {
                   <span className={styles.goalName}>{goal.name}</span>
                   <span className={`${styles.goalPct} tabular`}>{Math.round(p.progress * 100)}%</span>
                 </div>
-                <Meter value={p.progress} label={`Progresso de ${goal.name}`} valueText={progressText(goal)} />
+                <Meter value={p.progress} label={t().goals.progressOf(goal.name)} valueText={progressText(goal)} />
                 <p className={styles.goalAdvice}>{goalAdvice(goal, p)}</p>
               </li>
             )
@@ -175,10 +179,10 @@ function RecentTransactions() {
     <section className={styles.recent} aria-labelledby="recentes-titulo">
       <div className={styles.panelHead}>
         <h2 id="recentes-titulo" className={styles.panelTitle}>
-          Últimos lançamentos
+          {t().dashboard.recentTitle}
         </h2>
         <Link to={`/lancamentos${search}`} className={styles.more}>
-          Ver todos
+          {t().dashboard.seeAll}
         </Link>
       </div>
       {list.isPending ? (
@@ -190,9 +194,9 @@ function RecentTransactions() {
       ) : list.isError ? (
         <ErrorState compact error={list.error} onRetry={() => list.refetch()} />
       ) : list.data.items.length === 0 ? (
-        <p className={styles.muted}>Nenhum lançamento neste mês.</p>
+        <p className={styles.muted}>{t().dashboard.noTransactionsMonth}</p>
       ) : (
-        <TransactionList items={list.data.items.slice(0, 5)} label="Últimos lançamentos" />
+        <TransactionList items={list.data.items.slice(0, 5)} label={t().dashboard.recentTitle} />
       )}
     </section>
   )

@@ -10,14 +10,14 @@ export const routes: RouteObject[] = [
     element: <AppShell />,
     errorElement: <RouteError />,
     children: [
-      { index: true, element: <DashboardPage />, handle: { title: 'Painel', monthly: true } satisfies RouteHandle },
+      { index: true, element: <DashboardPage />, handle: { page: 'dashboard', monthly: true } satisfies RouteHandle },
       {
         path: 'lancamentos',
         element: <TransactionsPage />,
-        handle: { title: 'Lançamentos', monthly: true } satisfies RouteHandle,
+        handle: { page: 'transactions', monthly: true } satisfies RouteHandle,
       },
-      { path: 'metas', element: <GoalsPage />, handle: { title: 'Metas' } satisfies RouteHandle },
-      { path: '*', element: <NotFound />, handle: { title: 'Página não encontrada' } satisfies RouteHandle },
+      { path: 'metas', element: <GoalsPage />, handle: { page: 'goals' } satisfies RouteHandle },
+      { path: '*', element: <NotFound />, handle: { page: 'notFound' } satisfies RouteHandle },
     ],
   },
 ]

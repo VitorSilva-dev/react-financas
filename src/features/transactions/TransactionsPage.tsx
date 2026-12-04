@@ -10,14 +10,10 @@ import { useMonth } from '../../hooks/useMonth'
 import { useTransactionEditor } from './editorContext'
 import { TransactionList } from './TransactionList'
 import styles from './TransactionsPage.module.css'
+import { t } from '../../i18n'
 
 const KIND_PARAM: Record<string, Kind> = { entradas: 'income', saidas: 'expense' }
-const SORTS: { value: SortOrder; label: string }[] = [
-  { value: 'recentes', label: 'Mais recentes' },
-  { value: 'antigos', label: 'Mais antigos' },
-  { value: 'maiores', label: 'Maiores valores' },
-  { value: 'menores', label: 'Menores valores' },
-]
+const SORTS: SortOrder[] = ['recentes', 'antigos', 'maiores', 'menores']
 
 /** Filtros da lista lidos da URL: `?tipo=saidas&categoria=mercado&busca=feira&ordem=maiores`. */
 function useFilters() {
@@ -29,7 +25,7 @@ function useFilters() {
     kind: KIND_PARAM[params.get('tipo') ?? ''],
     categoryId: params.get('categoria') ?? undefined,
     q: params.get('busca') ?? undefined,
-    sort: SORTS.some((s) => s.value === sort) ? (sort as SortOrder) : 'recentes',
+    sort: sort && SORTS.includes(sort) ? sort : 'recentes',
   }
 
   /** Atualiza vários parâmetros numa só navegação (chamadas seguidas não se somariam). */
@@ -84,21 +80,22 @@ export function TransactionsPage() {
     return () => window.clearTimeout(timer)
   }, [search, filters.q])
 
+  const text = t().transactions
   const categoryOptions = (categories.data ?? []).filter((c) => !filters.kind || c.kind === filters.kind)
 
   return (
     <div className={styles.page}>
       {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <search> ainda não envolve um <form> com o mesmo papel em todos os leitores de tela */}
-      <form className={styles.filters} role="search" aria-label="Filtrar lançamentos" onSubmit={(e) => e.preventDefault()}>
+      <form className={styles.filters} role="search" aria-label={text.filterLabel} onSubmit={(e) => e.preventDefault()}>
         <div className={`field ${styles.search}`}>
-          <label htmlFor={searchId}>Buscar</label>
+          <label htmlFor={searchId}>{text.search}</label>
           <div className={styles.searchBox}>
             <Icon name="search" size={18} className={styles.searchIcon} />
             <input
               id={searchId}
               className="input"
               type="search"
-              placeholder="Descrição ou observação"
+              placeholder={text.searchPlaceholder}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -106,12 +103,12 @@ export function TransactionsPage() {
         </div>
 
         <fieldset className={styles.segmented}>
-          <legend>Tipo</legend>
+          <legend>{text.type}</legend>
           <div className={styles.segments}>
             {[
-              ['', 'Todos'],
-              ['saidas', 'Saídas'],
-              ['entradas', 'Entradas'],
+              ['', text.all],
+              ['saidas', t().common.expense],
+              ['entradas', t().common.income],
             ].map(([value, label]) => (
               <label key={value} className={styles.segment}>
                 <input
@@ -134,14 +131,14 @@ export function TransactionsPage() {
         </fieldset>
 
         <div className="field">
-          <label htmlFor="filtro-categoria">Categoria</label>
+          <label htmlFor="filtro-categoria">{t().common.category}</label>
           <select
             id="filtro-categoria"
             className="input"
             value={filters.categoryId ?? ''}
             onChange={(e) => update({ categoria: e.target.value || undefined })}
           >
-            <option value="">Todas</option>
+            <option value="">{text.allCategories}</option>
             {categoryOptions.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -151,7 +148,7 @@ export function TransactionsPage() {
         </div>
 
         <div className="field">
-          <label htmlFor="filtro-ordem">Ordenar por</label>
+          <label htmlFor="filtro-ordem">{text.sortBy}</label>
           <select
             id="filtro-ordem"
             className="input"
@@ -159,8 +156,8 @@ export function TransactionsPage() {
             onChange={(e) => update({ ordem: e.target.value === 'recentes' ? undefined : e.target.value })}
           >
             {SORTS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
+              <option key={s} value={s}>
+                {text.sorts[s]}
               </option>
             ))}
           </select>
@@ -169,37 +166,37 @@ export function TransactionsPage() {
 
       {list.isPending ? (
         <div className={styles.loading}>
-          <LoadingLabel>Carregando lançamentos…</LoadingLabel>
+          <LoadingLabel>{text.loading}</LoadingLabel>
           <Skeleton height="1.25rem" width="16rem" />
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} height="3rem" />
           ))}
         </div>
       ) : list.isError ? (
-        <ErrorState title="Não deu para carregar os lançamentos" error={list.error} onRetry={() => list.refetch()} />
+        <ErrorState title={text.loadError} error={list.error} onRetry={() => list.refetch()} />
       ) : list.data.items.length === 0 ? (
         active ? (
           <EmptyState
-            title="Nenhum lançamento com esses filtros"
+            title={text.noMatchTitle}
             action={
               <button type="button" className="btn btn-quiet" onClick={clear}>
-                Limpar filtros
+                {text.clearFilters}
               </button>
             }
           >
-            Tente outra palavra ou outra categoria.
+            {text.noMatchBody}
           </EmptyState>
         ) : (
           <EmptyState
-            title={`Nada lançado em ${monthLabel(filters.month)}`}
+            title={t().dashboard.emptyTitle(monthLabel(filters.month))}
             action={
               <button type="button" className="btn btn-primary" onClick={editor.openNew}>
                 <Icon name="plus" size={18} />
-                Novo lançamento
+                {t().common.newTransaction}
               </button>
             }
           >
-            Registre o primeiro gasto ou entrada do mês.
+            {text.emptyBody}
           </EmptyState>
         )
       ) : (
@@ -207,26 +204,26 @@ export function TransactionsPage() {
           <div className={styles.totals} aria-live="polite" data-stale={list.isPlaceholderData || undefined}>
             <p>
               <strong className="tabular">{list.data.totals.count}</strong>{' '}
-              {list.data.totals.count === 1 ? 'lançamento' : 'lançamentos'}
+              {text.countWord(list.data.totals.count)}
               {active && (
                 <>
                   {' '}
-                  com filtro.{' '}
+                  {text.withFilter}{' '}
                   <button type="button" className="btn-link" onClick={clear}>
-                    Limpar filtros
+                    {text.clearFilters}
                   </button>
                 </>
               )}
             </p>
             <dl className={styles.totalsList}>
               <div>
-                <dt>Entradas</dt>
+                <dt>{t().common.income}</dt>
                 <dd className="tabular" data-kind="income">
                   {formatBRL(list.data.totals.income)}
                 </dd>
               </div>
               <div>
-                <dt>Saídas</dt>
+                <dt>{t().common.expense}</dt>
                 <dd className="tabular" data-kind="expense">
                   {formatBRL(list.data.totals.expense)}
                 </dd>
@@ -234,7 +231,7 @@ export function TransactionsPage() {
             </dl>
           </div>
           <div data-stale={list.isPlaceholderData || undefined} className={styles.results}>
-            <TransactionList items={list.data.items} groupByDay={filters.sort === 'recentes' || filters.sort === 'antigos'} label="Lançamentos do mês" />
+            <TransactionList items={list.data.items} groupByDay={filters.sort === 'recentes' || filters.sort === 'antigos'} label={text.listLabel} />
           </div>
         </>
       )}

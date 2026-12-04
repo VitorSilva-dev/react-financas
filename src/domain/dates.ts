@@ -1,3 +1,4 @@
+import { getLang, getLocale } from '../i18n'
 import type { ISODate, MonthKey } from './types'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -49,38 +50,54 @@ export function daysInMonth(month: MonthKey): number {
   return new Date(y ?? 1970, m ?? 1, 0).getDate()
 }
 
-const monthLong = new Intl.DateTimeFormat('pt-BR', { month: 'long' })
-const monthShort = new Intl.DateTimeFormat('pt-BR', { month: 'short' })
-const dayFormat = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
-const monthYearShort = new Intl.DateTimeFormat('pt-BR', { month: 'short', year: 'numeric' })
+/** Formatadores do Intl por locale (criados na primeira vez que cada idioma é usado). */
+const cache = new Map<string, Record<'long' | 'short' | 'day' | 'monthYear' | 'monthYearLong', Intl.DateTimeFormat>>()
+function formats() {
+  const locale = getLocale()
+  let f = cache.get(locale)
+  if (!f) {
+    f = {
+      long: new Intl.DateTimeFormat(locale, { month: 'long' }),
+      short: new Intl.DateTimeFormat(locale, { month: 'short' }),
+      day: new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }),
+      monthYear: new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' }),
+      monthYearLong: new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }),
+    }
+    cache.set(locale, f)
+  }
+  return f
+}
 
 const firstOfMonth = (month: MonthKey) => parseISODate(`${month}-01`)
 const clean = (s: string) => s.replace(/\./g, '').replace(/[  ]/g, ' ')
 
-/** "dezembro" */
+/** "dezembro" / "December" */
 export function monthName(month: MonthKey): string {
-  return monthLong.format(firstOfMonth(month))
+  return formats().long.format(firstOfMonth(month))
 }
 
-/** "dezembro de 2026" */
+/** "dezembro de 2026" / "December 2026" */
 export function monthLabel(month: MonthKey): string {
-  return `${monthName(month)} de ${month.slice(0, 4)}`
+  if (getLang() === 'pt') return `${monthName(month)} de ${month.slice(0, 4)}`
+  return formats().monthYearLong.format(firstOfMonth(month))
 }
 
-/** "dez" */
+/** "dez" / "Dec" */
 export function monthAbbr(month: MonthKey): string {
-  return clean(monthShort.format(firstOfMonth(month)))
+  return clean(formats().short.format(firstOfMonth(month)))
 }
 
-/** "quarta-feira, 2 de dezembro" */
+/** "quarta-feira, 2 de dezembro" / "Wednesday, December 2" */
 export function dayLabel(iso: ISODate): string {
+  const text = formats().day.format(parseISODate(iso))
+  if (getLang() !== 'pt') return text
   // Em português o primeiro dia do mês é escrito como ordinal: "1º de dezembro".
-  return dayFormat.format(parseISODate(iso)).replace(/(^|\s)1 de /, (_, before: string) => `${before}1º de `)
+  return text.replace(/(^|\s)1 de /, (_, before: string) => `${before}1º de `)
 }
 
-/** "mar de 2027" */
+/** "mar de 2027" / "Mar 2027" */
 export function monthYearLabel(iso: ISODate): string {
-  return clean(monthYearShort.format(parseISODate(iso)))
+  return clean(formats().monthYear.format(parseISODate(iso)))
 }
 
 /** Diferença em meses entre o mês de `from` e o mês de `to`. */

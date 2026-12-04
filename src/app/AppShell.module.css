@@ -285,3 +285,14 @@
     white-space: nowrap;
   }
 }
+
+/* Botão de idioma no topo (celular): sigla do outro idioma, ex.: "EN" */
+.langCode {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+a.railButton,
+.topbar a:global(.icon-btn) {
+  text-decoration: none;
+}
