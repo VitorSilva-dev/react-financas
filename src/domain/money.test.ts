@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { centsToInput, formatBRL, formatSigned, parseBRL, percent } from './money'
+import { centsToInput, formatMoney, formatSigned, parseMoney, percent } from './money'
 
-describe('formatBRL', () => {
+describe('formatMoney', () => {
   it('formata centavos como reais', () => {
-    expect(formatBRL(123456)).toBe('R$ 1.234,56')
-    expect(formatBRL(5)).toBe('R$ 0,05')
-    expect(formatBRL(0)).toBe('R$ 0,00')
+    expect(formatMoney(123456)).toBe('R$ 1.234,56')
+    expect(formatMoney(5)).toBe('R$ 0,05')
+    expect(formatMoney(0)).toBe('R$ 0,00')
   })
 
   it('mostra sinal explícito em lançamentos', () => {
@@ -19,7 +19,7 @@ describe('formatBRL', () => {
   })
 })
 
-describe('parseBRL', () => {
+describe('parseMoney', () => {
   it.each([
     ['1.234,56', 123456],
     ['1234,56', 123456],
@@ -31,11 +31,11 @@ describe('parseBRL', () => {
     ['1.234.567,89', 123456789],
     [' 84,50 ', 8450],
   ])('"%s" vira %i centavos', (input, cents) => {
-    expect(parseBRL(input)).toBe(cents)
+    expect(parseMoney(input)).toBe(cents)
   })
 
   it.each(['', 'abc', '12,345', '1,2,3', '1.234,5.6', '-10'])('rejeita "%s"', (input) => {
-    expect(parseBRL(input)).toBeNull()
+    expect(parseMoney(input)).toBeNull()
   })
 })
 

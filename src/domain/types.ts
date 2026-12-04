@@ -9,6 +9,18 @@ export type MonthKey = string
 
 export type Kind = 'income' | 'expense'
 
+/** Moedas aceitas. O real é a moeda base: `Transaction.amount` está sempre em centavos de real. */
+export type Currency = 'BRL' | 'USD'
+
+/** Lançamento feito em dólar: o valor original e a cotação usada na conversão para reais. */
+export interface OriginalAmount {
+  currency: 'USD'
+  /** Centavos de dólar */
+  amount: Cents
+  /** R$ por US$ 1 usada na conversão */
+  rate: number
+}
+
 export interface Category {
   id: string
   name: string
@@ -25,6 +37,8 @@ export interface Transaction {
   categoryId: string
   date: ISODate
   notes?: string
+  /** Presente quando o lançamento foi feito em dólar (`amount` já está convertido para reais). */
+  original?: OriginalAmount
 }
 
 export type TransactionInput = Omit<Transaction, 'id'>

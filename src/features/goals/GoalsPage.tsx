@@ -8,7 +8,7 @@ import { EmptyState, ErrorState, LoadingLabel, Skeleton } from '../../components
 import { useToast } from '../../components/toastContext'
 import { dayLabel, todayISO } from '../../domain/dates'
 import { projectGoal } from '../../domain/goals'
-import { formatBRL } from '../../domain/money'
+import { formatMoney } from '../../domain/money'
 import type { Goal } from '../../domain/types'
 import { ContributionForm, GoalForm } from './GoalForms'
 import { goalAdvice, progressText } from './goalText'
@@ -78,8 +78,8 @@ export function GoalsPage() {
                   )}
                 </h2>
                 <p className={styles.figures}>
-                  <span className={`${styles.saved} tabular`}>{formatBRL(goal.saved)}</span>
-                  <span className={styles.target}>{text.ofTarget(formatBRL(goal.target))}</span>
+                  <span className={`${styles.saved} tabular`}>{formatMoney(goal.saved)}</span>
+                  <span className={styles.target}>{text.ofTarget(formatMoney(goal.target))}</span>
                 </p>
               </div>
               <Meter
@@ -117,7 +117,7 @@ export function GoalsPage() {
                     {goal.contributions.map((c) => (
                       <li key={c.id}>
                         <span>{dayLabel(c.date)}</span>
-                        <span className="tabular">{formatBRL(c.amount)}</span>
+                        <span className="tabular">{formatMoney(c.amount)}</span>
                       </li>
                     ))}
                   </ul>
@@ -168,7 +168,7 @@ export function GoalsPage() {
                 message:
                   goal.saved >= goal.target
                     ? text.reached(goal.name)
-                    : text.contributed(formatBRL(amount), goal.name),
+                    : text.contributed(formatMoney(amount), goal.name),
               })
             }}
           />
@@ -178,7 +178,7 @@ export function GoalsPage() {
       <Dialog open={dialog?.kind === 'delete'} title={text.deleteTitle} onClose={close} size="small">
         {dialog?.kind === 'delete' && (
           <div className={styles.confirm}>
-            <p>{text.deleteBody(dialog.goal.name, formatBRL(dialog.goal.saved))}</p>
+            <p>{text.deleteBody(dialog.goal.name, formatMoney(dialog.goal.saved))}</p>
             <div className={styles.confirmActions}>
               <button type="button" className="btn btn-quiet" onClick={close}>
                 {t().common.cancel}

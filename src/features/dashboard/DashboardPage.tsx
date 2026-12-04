@@ -5,7 +5,7 @@ import { Meter } from '../../components/Meter'
 import { EmptyState, ErrorState, LoadingLabel, Skeleton } from '../../components/StateViews'
 import { currentMonth, monthLabel, monthName, todayISO } from '../../domain/dates'
 import { projectGoal } from '../../domain/goals'
-import { formatBRL } from '../../domain/money'
+import { formatMoney } from '../../domain/money'
 import type { MonthSummary } from '../../domain/types'
 import { useMonth } from '../../hooks/useMonth'
 import { goalAdvice, progressText } from '../goals/goalText'
@@ -108,7 +108,7 @@ function Headline({ summary }: { summary: MonthSummary }) {
 function Figure({ value, kind }: { value: number; kind: 'income' | 'expense' }) {
   return (
     <strong className={styles.figure} data-kind={kind}>
-      {formatBRL(value)}
+      {formatMoney(value)}
     </strong>
   )
 }

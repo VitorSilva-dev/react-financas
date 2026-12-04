@@ -28,6 +28,8 @@ type Recipe = {
   day?: number
   /** Chance de aparecer no mês (0–1) */
   chance?: number
+  /** Valores da faixa em dólar (o lançamento é convertido para reais e guarda o original) */
+  usd?: boolean
 }
 
 const RECIPES: Recipe[] = [
@@ -47,6 +49,9 @@ const RECIPES: Recipe[] = [
   { categoryId: 'assinaturas', kind: 'expense', names: ['Streaming de vídeo'], range: [39.9, 39.9], times: [1, 1], day: 1 },
   { categoryId: 'assinaturas', kind: 'expense', names: ['Streaming de música'], range: [21.9, 21.9], times: [1, 1], day: 7 },
   { categoryId: 'assinaturas', kind: 'expense', names: ['Armazenamento na nuvem'], range: [9.9, 9.9], times: [1, 1], day: 20 },
+  // Em dólar: um cliente no exterior e uma assinatura cobrada em dólar
+  { categoryId: 'freelas', kind: 'income', names: ['Projeto para cliente no exterior'], range: [180, 520], times: [1, 1], chance: 0.5, usd: true },
+  { categoryId: 'assinaturas', kind: 'expense', names: ['Assinatura de software'], range: [20, 20], times: [1, 1], day: 12, usd: true },
   { categoryId: 'educacao', kind: 'expense', names: ['Curso de inglês'], range: [290, 290], times: [1, 1], day: 2 },
   { categoryId: 'educacao', kind: 'expense', names: ['Livro técnico', 'Curso on-line'], range: [49, 210], times: [0, 1] },
 ]
@@ -92,6 +97,8 @@ const EN: Record<string, string> = {
   'Reserva de emergência': 'Emergency fund',
   'Viagem para o Nordeste': 'Trip to northeast Brazil',
   'Notebook novo': 'New laptop',
+  'Projeto para cliente no exterior': 'Project for a client abroad',
+  'Assinatura de software': 'Software subscription',
 }
 
 export function createSeed(today: ISODate): Database {
@@ -120,15 +127,22 @@ export function createSeed(today: ISODate): Database {
         const day = r.day ?? int(1, lastDay)
         if (day > lastDay) continue
         const [min, max] = r.range
-        const reais = min === max ? min : min + random() * (max - min)
-        transactions.push({
+        const value = min === max ? min : min + random() * (max - min)
+        const base = {
           id: nextId('t'),
           description: tr(pick(r.names)),
-          amount: Math.round(reais * 100),
           kind: r.kind,
           categoryId: r.categoryId,
           date: `${month}-${String(day).padStart(2, '0')}`,
-        })
+        }
+        if (r.usd) {
+          // Valor em dólar convertido para reais pela cotação do dia (entre R$ 5,20 e R$ 5,80).
+          const usd = Math.round(value * 100)
+          const rate = Math.round((5.2 + random() * 0.6) * 10_000) / 10_000
+          transactions.push({ ...base, amount: Math.round(usd * rate), original: { currency: 'USD', amount: usd, rate } })
+        } else {
+          transactions.push({ ...base, amount: Math.round(value * 100) })
+        }
       }
     }
   }

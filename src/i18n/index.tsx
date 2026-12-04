@@ -41,9 +41,14 @@ export function setLang(lang: Lang): void {
   current = lang
 }
 
-/** Locale do Intl para números e datas. A moeda continua sendo o real (BRL) nos dois idiomas. */
+/** Locale do Intl para números e datas. */
 export function getLocale(): string {
   return current === 'en' ? 'en-US' : 'pt-BR'
+}
+
+/** Moeda exibida: real em português, dólar em inglês (os valores de exemplo não são convertidos). */
+export function getCurrency(): 'BRL' | 'USD' {
+  return current === 'en' ? 'USD' : 'BRL'
 }
 
 /** Textos do idioma atual. */

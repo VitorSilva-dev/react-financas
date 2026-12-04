@@ -11,6 +11,7 @@ import { createQueryClient } from './app/queryClient'
 import { routes } from './app/routes'
 import { ToastProvider } from './components/Toast'
 import { startMockApi } from './mocks/browser'
+import { loadRate } from './domain/exchange'
 import { getLang, t } from './i18n'
 
 document.documentElement.lang = getLang() === 'en' ? 'en' : 'pt-BR'
@@ -30,13 +31,15 @@ router.subscribe(() => {
 const queryClient = createQueryClient()
 const root = createRoot(document.getElementById('root')!)
 
-startMockApi()
-  .catch((error: unknown) => {
+// A cotação do dólar é buscada junto com a API simulada; se falhar, loadRate usa a última salva.
+Promise.all([
+  startMockApi().catch((error: unknown) => {
     // Sem Service Worker (ex.: navegação privada em alguns navegadores) o app abre
     // e as telas mostram o estado de erro com a opção de tentar de novo.
     console.error(t().app.mockApiError, error)
-  })
-  .finally(() => {
+  }),
+  loadRate(),
+]).finally(() => {
     root.render(
       <StrictMode>
         <QueryClientProvider client={queryClient}>

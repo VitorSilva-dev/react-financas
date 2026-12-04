@@ -1,6 +1,7 @@
 import { delay, http, HttpResponse } from 'msw'
 import { API_ROOT } from '../api/config'
 import { monthOf, monthRange, todayISO } from '../domain/dates'
+import { usdToBrl } from '../domain/exchange'
 import {
   contributionPayloadSchema,
   fieldErrorsOf,
@@ -86,6 +87,14 @@ function categoryError(categoryId: string, kind: Kind): string | null {
   return null
 }
 
+/**
+ * Lançamento em dólar: o servidor é quem converte para reais (centavos de US$ × cotação),
+ * para o valor guardado nunca divergir do valor original informado.
+ */
+function withBrlAmount<T extends { amount: number; original?: { amount: number; rate: number } }>(data: T): T {
+  return data.original ? { ...data, amount: usdToBrl(data.original.amount, data.original.rate) } : data
+}
+
 /* ---------- Endpoints ---------- */
 
 export const handlers = [
@@ -120,7 +129,7 @@ export const handlers = [
     if (!parsed.success) return error(422, texts().api.reviewFields, fieldErrorsOf(parsed.error))
     const catError = categoryError(parsed.data.categoryId, parsed.data.kind)
     if (catError) return error(422, catError, { categoryId: catError })
-    const created: Transaction = { id: nextId('t'), ...parsed.data }
+    const created: Transaction = { id: nextId('t'), ...withBrlAmount(parsed.data) }
     getDb().transactions.push(created)
     persist()
     return HttpResponse.json(created, { status: 201 })
@@ -135,7 +144,7 @@ export const handlers = [
     if (!parsed.success) return error(422, texts().api.reviewFields, fieldErrorsOf(parsed.error))
     const catError = categoryError(parsed.data.categoryId, parsed.data.kind)
     if (catError) return error(422, catError, { categoryId: catError })
-    const updated: Transaction = { id: String(params.id), ...parsed.data }
+    const updated: Transaction = { id: String(params.id), ...withBrlAmount(parsed.data) }
     db.transactions[index] = updated
     persist()
     return HttpResponse.json(updated)

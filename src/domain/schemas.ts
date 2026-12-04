@@ -1,23 +1,23 @@
 import { z } from 'zod'
 import { t } from '../i18n'
 import { isISODate } from './dates'
-import { parseBRL } from './money'
+import { parseMoney, parseRate } from './money'
 
-const MAX_AMOUNT = 100_000_000 // R$ 1 milhão, em centavos
+const MAX_AMOUNT = 100_000_000 // 1 milhão (R$ ou US$), em centavos
 
 /*
  * As mensagens de erro são funções (`error: () => ...`): o Zod só as lê quando a validação
  * falha, então elas saem no idioma atual da página.
  */
 
-/** Campo de valor digitado em reais ("1.234,56" ou "1,234.56") que sai como centavos. */
+/** Campo de valor digitado ("1.234,56" em reais ou "1,234.56" em dólares) que sai como centavos. */
 const moneyField = (required: () => string) =>
   z
     .string()
     .trim()
     .min(1, { error: required })
     .transform((raw, ctx) => {
-      const cents = parseBRL(raw)
+      const cents = parseMoney(raw)
       if (cents === null) {
         ctx.addIssue({ code: 'custom', message: t().validation.amountFormat })
         return z.NEVER
@@ -37,38 +37,69 @@ const isoDate = z.string().refine(isISODate, { error: () => t().validation.dateI
 
 /* ---------- Lançamentos ---------- */
 
-/** Formulário de lançamento: o que a pessoa digita (strings) → payload da API (centavos). */
-export const transactionFormSchema = z.object({
-  kind: z.enum(['income', 'expense']),
-  description: z
-    .string()
-    .trim()
-    .min(2, { error: () => t().validation.descriptionMin })
-    .max(60, { error: () => t().validation.max60 }),
-  amount: moneyField(() => t().validation.amountRequired),
-  date: z
-    .string()
-    .min(1, { error: () => t().validation.dateRequired })
-    .pipe(isoDate),
-  categoryId: z.string().min(1, { error: () => t().validation.categoryRequired }),
-  notes: z
-    .string()
-    .trim()
-    .max(200, { error: () => t().validation.max200 })
-    .transform((v) => (v === '' ? undefined : v)),
-})
+/** Cotação aceita: entre R$ 0,01 e R$ 100 por US$ 1 (protege contra erro de digitação). */
+const MAX_RATE = 100
+
+/**
+ * Formulário de lançamento: o que a pessoa digita (strings) → valores prontos (centavos).
+ * `amount` sai em centavos da moeda escolhida; com `currency: 'USD'`, `rate` (R$ por US$ 1) é obrigatória.
+ * A conversão para reais acontece na API (ver `mocks/handlers.ts`).
+ */
+export const transactionFormSchema = z
+  .object({
+    kind: z.enum(['income', 'expense']),
+    description: z
+      .string()
+      .trim()
+      .min(2, { error: () => t().validation.descriptionMin })
+      .max(60, { error: () => t().validation.max60 }),
+    currency: z.enum(['BRL', 'USD']),
+    amount: moneyField(() => t().validation.amountRequired),
+    rate: z.string().trim(),
+    date: z
+      .string()
+      .min(1, { error: () => t().validation.dateRequired })
+      .pipe(isoDate),
+    categoryId: z.string().min(1, { error: () => t().validation.categoryRequired }),
+    notes: z
+      .string()
+      .trim()
+      .max(200, { error: () => t().validation.max200 })
+      .transform((v) => (v === '' ? undefined : v)),
+  })
+  .superRefine((values, ctx) => {
+    if (values.currency !== 'USD') return
+    const rate = parseRate(values.rate)
+    if (rate === null || rate <= 0 || rate > MAX_RATE) {
+      ctx.addIssue({ code: 'custom', path: ['rate'], message: t().validation.rateInvalid })
+    }
+  })
+  .transform(({ rate, ...values }) => ({
+    ...values,
+    rate: values.currency === 'USD' ? (parseRate(rate) ?? undefined) : undefined,
+  }))
 
 export type TransactionFormValues = z.input<typeof transactionFormSchema>
 export type TransactionFormOutput = z.output<typeof transactionFormSchema>
 
-/** Validação do lado do "servidor" (MSW): recebe centavos. */
+/**
+ * Validação do lado do "servidor" (MSW): recebe centavos de real. Para lançamentos em dólar,
+ * chega também `original` (valor em US$ e cotação) e o servidor recalcula `amount` a partir dele.
+ */
 export const transactionPayloadSchema = z.object({
   kind: z.enum(['income', 'expense']),
   description: z.string().trim().min(2).max(60),
-  amount: z.number().int().positive().max(MAX_AMOUNT),
+  amount: z.number().int().positive().max(MAX_AMOUNT * MAX_RATE),
   date: isoDate,
   categoryId: z.string().min(1),
   notes: z.string().max(200).optional(),
+  original: z
+    .object({
+      currency: z.literal('USD'),
+      amount: z.number().int().positive().max(MAX_AMOUNT),
+      rate: z.number().positive().max(MAX_RATE),
+    })
+    .optional(),
 })
 
 /* ---------- Metas ---------- */

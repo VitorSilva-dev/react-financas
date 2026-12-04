@@ -1,6 +1,6 @@
 import { monthYearLabel } from '../../domain/dates'
 import type { GoalProjection } from '../../domain/goals'
-import { formatBRL } from '../../domain/money'
+import { formatMoney } from '../../domain/money'
 import type { Goal } from '../../domain/types'
 import { t } from '../../i18n'
 
@@ -11,16 +11,16 @@ export function goalAdvice(goal: Goal, p: GoalProjection): string {
     case 'done':
       return text.done
     case 'overdue':
-      return text.overdue(formatBRL(p.remaining))
+      return text.overdue(formatMoney(p.remaining))
     case 'no-deadline':
-      return text.noDeadline(formatBRL(p.remaining))
+      return text.noDeadline(formatMoney(p.remaining))
     case 'on-track':
       return p.monthsLeft === 1
-        ? text.thisMonth(formatBRL(p.monthlyNeeded ?? 0))
-        : text.monthly(formatBRL(p.monthlyNeeded ?? 0), monthYearLabel(goal.deadline ?? ''))
+        ? text.thisMonth(formatMoney(p.monthlyNeeded ?? 0))
+        : text.monthly(formatMoney(p.monthlyNeeded ?? 0), monthYearLabel(goal.deadline ?? ''))
   }
 }
 
 export function progressText(goal: Goal): string {
-  return t().goalText.progress(formatBRL(goal.saved), formatBRL(goal.target))
+  return t().goalText.progress(formatMoney(goal.saved), formatMoney(goal.target))
 }

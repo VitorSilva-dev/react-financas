@@ -16,6 +16,7 @@ export async function startMockApi(): Promise<void> {
   const worker = setupWorker(...handlers)
   await worker.start({
     serviceWorker: { url: `${import.meta.env.BASE_URL}mockServiceWorker.js` },
+    // Requisições fora da API simulada (ex.: a cotação do dólar na AwesomeAPI) seguem para a internet.
     onUnhandledFrame: 'bypass',
     quiet: import.meta.env.PROD,
   })

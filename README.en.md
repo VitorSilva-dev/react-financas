@@ -27,6 +27,9 @@ income and expenses and tracks savings goals. It runs entirely in the browser: a
   - Create and edit in a dialog with **validation** (React Hook Form + Zod). Amounts are typed in the format of the
     chosen language (`1,234.56` in English, `1.234,56` in Portuguese), and categories change with the type
     (income or expense)
+  - **Transactions in US dollars**: pick Real or Dollar in the form. In dollars, today's exchange rate is filled
+    in (AwesomeAPI) and can be changed; the app shows the amount in reais, stores it in reais and keeps the
+    original amount and rate (`R$1,420.00 · rate R$ 5.68` in the list)
   - **Optimistic delete** with **Undo** in the notification. If the server fails, the item comes back to the list
 - **Goals**
   - Progress, how much is left and **how much to save per month** until the deadline
@@ -53,8 +56,12 @@ No i18n library: `src/i18n/pt.ts` and `src/i18n/en.ts` are typed dictionaries (T
 every Portuguese key), and `src/i18n/index.tsx` picks the language from `?lang=pt|en`, the saved choice or the
 browser. Switching language reloads the page, so components just read `t()` when rendering.
 
-- Money stays in Brazilian reais (BRL) in both languages; only the formatting changes (`R$1,234.56` × `R$ 1.234,56`),
-  and the amount parser understands each language's separators
+- Amounts are stored in Brazilian reais (BRL). In Portuguese they show in reais; in English they show **converted
+  to US dollars** at today's rate, with a note at the top saying which rate is used. Transactions entered in
+  dollars show their exact original amount
+- The rate comes from AwesomeAPI (USD-BRL) when the app opens. Offline, it uses the last rate saved in the browser
+  and, without one, a reference rate (`src/domain/exchange.ts`)
+- The amount parser understands each language's separators
 - Dates, month names, categories, Zod validation messages and the mocked API's messages follow the language
 - Sentences with highlighted values are templates (`So far in {month}, {income} came in…`), because word order
   differs between languages
@@ -87,7 +94,7 @@ Requires Node 22 or newer (the workflow uses Node 24).
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # Vitest (49 tests)
+npm test           # Vitest (55 tests)
 npm run lint       # oxlint
 npm run build      # typecheck + build into dist/
 npm run preview    # serves the build at http://localhost:4173/react-financas/

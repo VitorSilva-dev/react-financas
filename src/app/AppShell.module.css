@@ -296,3 +296,10 @@ a.railButton,
 .topbar a:global(.icon-btn) {
   text-decoration: none;
 }
+
+/* Aviso da cotação usada para exibir em dólar (versão em inglês) */
+.rateNote {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+  color: var(--ink-3);
+  font-size: var(--step--1);
+}

@@ -48,6 +48,9 @@ export const pt = {
     crashBody: 'Um erro inesperado impediu a página de abrir. Recarregue para tentar de novo.',
     reload: 'Recarregar',
     mockApiError: 'Não foi possível iniciar a API simulada.',
+    /** Aviso mostrado só quando os valores são exibidos em dólar (versão em inglês). */
+    rateNote: (rate: string, when: string) => `Valores convertidos de reais a US$ 1 = ${rate}${when}.`,
+    rateNoteFallback: ' (cotação de referência)',
   },
   month: {
     legend: 'Mês exibido',
@@ -74,7 +77,7 @@ export const pt = {
     contributionRequired: 'Informe quanto vai guardar.',
     amountFormat: 'Use só números, como 1.234,56.',
     amountPositive: 'O valor precisa ser maior que zero.',
-    amountMax: 'O valor máximo é R$ 1.000.000,00.',
+    amountMax: 'O valor máximo é 1.000.000,00.',
     dateInvalid: 'Informe uma data válida.',
     dateRequired: 'Informe a data.',
     descriptionMin: 'Descreva o lançamento com pelo menos 2 letras.',
@@ -83,6 +86,7 @@ export const pt = {
     categoryRequired: 'Escolha uma categoria.',
     goalName: 'Dê um nome à meta.',
     max40: 'Use no máximo 40 caracteres.',
+    rateInvalid: 'Informe a cotação, como 5,68.',
   },
   dashboard: {
     summaryLabel: 'Resumo do mês',
@@ -155,6 +159,8 @@ export const pt = {
     expenseOf: 'Saída de ',
     edit: (description: string) => `Editar ${description}`,
     remove: (description: string) => `Excluir ${description}`,
+    /** Lançamento em dólar: valor na outra moeda e cotação usada */
+    originalNote: (other: string, rate: string) => `${other} · cotação ${rate}`,
   },
   form: {
     kindLegend: 'Tipo de lançamento',
@@ -168,6 +174,15 @@ export const pt = {
     saving: 'Salvando…',
     saveChanges: 'Salvar alterações',
     saveTransaction: 'Salvar lançamento',
+    currency: 'Moeda',
+    currencyBRL: 'Real',
+    currencyUSD: 'Dólar',
+    amountIn: (symbol: string) => `Valor (${symbol})`,
+    rate: 'Cotação (R$ por US$ 1)',
+    rateLive: (when: string) => `Cotação do dia (${when}, AwesomeAPI). Ajuste se o banco ou o cartão usou outra.`,
+    rateSaved: (when: string) => `Última cotação conhecida (${when}). Sem conexão para atualizar.`,
+    rateFallback: 'Cotação de referência: não foi possível buscar a do dia. Confira antes de salvar.',
+    converted: (value: string) => `Em reais: ${value}`,
   },
   editor: {
     restored: 'Lançamento restaurado.',

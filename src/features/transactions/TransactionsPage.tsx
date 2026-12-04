@@ -4,7 +4,7 @@ import { useCategories, useTransactions } from '../../api/queries'
 import { Icon } from '../../components/Icon'
 import { EmptyState, ErrorState, LoadingLabel, Skeleton } from '../../components/StateViews'
 import { monthLabel } from '../../domain/dates'
-import { formatBRL } from '../../domain/money'
+import { formatMoney } from '../../domain/money'
 import type { Kind, SortOrder, TransactionFilters } from '../../domain/types'
 import { useMonth } from '../../hooks/useMonth'
 import { useTransactionEditor } from './editorContext'
@@ -219,13 +219,13 @@ export function TransactionsPage() {
               <div>
                 <dt>{t().common.income}</dt>
                 <dd className="tabular" data-kind="income">
-                  {formatBRL(list.data.totals.income)}
+                  {formatMoney(list.data.totals.income)}
                 </dd>
               </div>
               <div>
                 <dt>{t().common.expense}</dt>
                 <dd className="tabular" data-kind="expense">
-                  {formatBRL(list.data.totals.expense)}
+                  {formatMoney(list.data.totals.expense)}
                 </dd>
               </div>
             </dl>

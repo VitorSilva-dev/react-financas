@@ -2,11 +2,11 @@ import { useCategoryMap } from '../../api/queries'
 import { CategoryDot } from '../../components/CategoryDot'
 import { Icon } from '../../components/Icon'
 import { dayLabel } from '../../domain/dates'
-import { formatBRL, formatSigned } from '../../domain/money'
+import { formatCurrency, formatMoney, formatRate } from '../../domain/money'
 import type { Transaction } from '../../domain/types'
 import { useTransactionEditor } from './editorContext'
 import styles from './TransactionList.module.css'
-import { t } from '../../i18n'
+import { getCurrency, t } from '../../i18n'
 
 interface TransactionListProps {
   items: Transaction[]
@@ -42,7 +42,7 @@ export function TransactionList({ items, groupByDay = false, label }: Transactio
               </h3>
               <span className={`${styles.dayNet} tabular`}>
                 <span className="visually-hidden">{t().list.dayBalance}</span>
-                {net >= 0 ? '+' : '−'} {formatBRL(Math.abs(net))}
+                {net >= 0 ? '+' : '−'} {formatMoney(Math.abs(net))}
               </span>
             </header>
             <ul className={styles.list}>
@@ -63,6 +63,17 @@ function Row({ transaction: tx, showDate }: { transaction: Transaction; showDate
   const category = map.get(tx.categoryId)
   const [, , day] = tx.date.split('-')
 
+  // Valor exibido: na moeda do idioma. Um lançamento feito em dólar mostra o valor original exato
+  // na versão em inglês (sem reconverter pela cotação de hoje).
+  const showsOriginal = Boolean(tx.original) && getCurrency() === 'USD'
+  const amountText = showsOriginal && tx.original ? formatCurrency(tx.original.amount, 'USD') : formatMoney(tx.amount)
+  const originalNote = tx.original
+    ? t().list.originalNote(
+        showsOriginal ? formatCurrency(tx.amount, 'BRL') : formatCurrency(tx.original.amount, 'USD'),
+        `R$ ${formatRate(tx.original.rate)}`,
+      )
+    : null
+
   return (
     <li className={styles.row}>
       <CategoryDot category={category} size={12} />
@@ -74,13 +85,16 @@ function Row({ transaction: tx, showDate }: { transaction: Transaction; showDate
         <p className={styles.meta}>
           {category?.name ?? t().list.noCategory}
           {showDate && <span className={styles.date}>{t().list.day(Number(day))}</span>}
+          {originalNote && <span className={styles.notes}>{originalNote}</span>}
           {tx.notes && <span className={styles.notes}>{tx.notes}</span>}
         </p>
       </div>
       <p className={`${styles.amount} tabular`} data-kind={tx.kind}>
         <span className="visually-hidden">{tx.kind === 'income' ? t().list.incomeOf : t().list.expenseOf}</span>
-        <span aria-hidden="true">{formatSigned(tx.amount, tx.kind)}</span>
-        <span className="visually-hidden">{formatBRL(tx.amount)}</span>
+        <span aria-hidden="true">
+          {tx.kind === 'income' ? '+' : '−'} {amountText}
+        </span>
+        <span className="visually-hidden">{amountText}</span>
       </p>
       <div className={styles.actions}>
         <button

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { categoriesFor } from '../domain/categories'
 import { dayLabel, monthLabel } from '../domain/dates'
-import { centsToInput, formatBRL, parseBRL } from '../domain/money'
+import { centsToInput, formatMoney, parseMoney } from '../domain/money'
 import { setDb } from '../mocks/db'
 import { fixtureGoals, fixtureTransactions, freezeToday, renderApp } from '../test/utils'
 import { renderTemplate, setLang } from '.'
@@ -11,21 +11,21 @@ import { renderTemplate, setLang } from '.'
 afterEach(() => setLang('pt'))
 
 describe('Formatação por idioma', () => {
-  it('formata valores no padrão de cada idioma, sempre em reais', () => {
-    expect(formatBRL(123456)).toBe('R$ 1.234,56')
+  it('mostra reais em português e dólares convertidos em inglês (cotação dos testes: R$ 5)', () => {
+    expect(formatMoney(123456)).toBe('R$ 1.234,56')
     expect(centsToInput(123456)).toBe('1.234,56')
     setLang('en')
-    expect(formatBRL(123456)).toBe('R$1,234.56')
+    expect(formatMoney(123456)).toBe('$246.91')
     expect(centsToInput(123456)).toBe('1,234.56')
   })
 
   it('lê o valor digitado com a pontuação do idioma', () => {
-    expect(parseBRL('1.234,56', 'pt')).toBe(123456)
-    expect(parseBRL('1,234.56', 'en')).toBe(123456)
-    expect(parseBRL('1234.5', 'en')).toBe(123450)
-    expect(parseBRL('R$ 12', 'en')).toBe(1200)
-    expect(parseBRL('1.234,56', 'en')).toBeNull()
-    expect(parseBRL('1.2.3', 'en')).toBeNull()
+    expect(parseMoney('1.234,56', 'pt')).toBe(123456)
+    expect(parseMoney('1,234.56', 'en')).toBe(123456)
+    expect(parseMoney('1234.5', 'en')).toBe(123450)
+    expect(parseMoney('R$ 12', 'en')).toBe(1200)
+    expect(parseMoney('1.234,56', 'en')).toBeNull()
+    expect(parseMoney('1.2.3', 'en')).toBeNull()
   })
 
   it('escreve meses e dias no idioma', () => {
@@ -61,10 +61,11 @@ describe('App em inglês', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
     const hero = await screen.findByRole('region', { name: 'Month summary' })
     expect(await within(hero).findByText(/So far in December/)).toHaveTextContent(
-      'So far in December, R$8,000.00 came in and R$2,880.50 went out.',
+      'So far in December, $1,600.00 came in and $576.10 went out.',
     )
-    expect(within(hero).getByText(/You have/)).toHaveTextContent('You have R$5,119.50 left.')
-    expect(screen.getByRole('link', { name: /Housing: R\$2,500\.00, 31% of income/ })).toBeInTheDocument()
+    expect(within(hero).getByText(/You have/)).toHaveTextContent('You have $1,023.90 left.')
+    expect(screen.getByRole('link', { name: /Housing: \$500\.00, 31% of income/ })).toBeInTheDocument()
+    expect(screen.getByText(/Amounts converted from Brazilian reais at \$1 = R\$5\.00/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Português' })).toHaveAttribute('href', expect.stringContaining('lang=pt'))
   })
 

@@ -26,6 +26,9 @@ com MSW** (Mock Service Worker) responde às chamadas, então a demo funciona no
     para favoritar e voltar no navegador
   - Cadastro e edição num diálogo com **validação** (React Hook Form + Zod). Valores no formato do
     idioma escolhido (`1.234,56` em português, `1,234.56` em inglês) e categorias que mudam conforme o tipo (entrada ou saída)
+  - **Lançamentos em dólar**: escolha Real ou Dólar no formulário. Em dólar, a cotação do dia vem
+    preenchida (AwesomeAPI) e pode ser ajustada; o app mostra quanto dá em reais, guarda em reais e
+    mantém o valor original e a cotação (`US$ 250,00 · cotação R$ 5,68` na lista)
   - **Exclusão otimista** com **Desfazer** no aviso. Se o servidor falhar, o item volta para a lista
 - **Metas**
   - Progresso, quanto falta e **quanto guardar por mês** até o prazo
@@ -53,8 +56,12 @@ Sem biblioteca de i18n: `src/i18n/pt.ts` e `src/i18n/en.ts` são dicionários ti
 tem todas as chaves do português), e `src/i18n/index.tsx` escolhe o idioma por `?lang=pt|en`, pela escolha salva ou
 pelo navegador. Trocar o idioma recarrega a página, então os componentes só leem `t()` ao renderizar.
 
-- O dinheiro continua em reais (BRL) nos dois idiomas; muda só a formatação (`R$ 1.234,56` × `R$1,234.56`), e a
-  leitura do valor digitado entende os separadores de cada idioma
+- Os valores são guardados em reais (BRL). Em português aparecem em reais; em inglês aparecem **convertidos
+  para dólar** pela cotação do dia, com um aviso da cotação usada no topo. Lançamentos feitos em dólar mostram o
+  valor original exato
+- A cotação vem da AwesomeAPI (USD-BRL) ao abrir o app. Sem conexão, usa a última salva no navegador e, na
+  falta dela, uma cotação de referência (`src/domain/exchange.ts`)
+- A leitura do valor digitado entende os separadores de cada idioma
 - Datas, nomes de meses, categorias, mensagens de validação do Zod e da API simulada seguem o idioma
 - Frases com valores em destaque são modelos (`Até agora, em {mês}, entraram {income}…`), porque a ordem das
   palavras muda entre os idiomas
@@ -87,7 +94,7 @@ Requer Node 22 ou mais novo (o workflow usa Node 24).
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # Vitest (49 testes)
+npm test           # Vitest (55 testes)
 npm run lint       # oxlint
 npm run build      # typecheck + build em dist/
 npm run preview    # serve o build em http://localhost:4173/react-financas/

@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
-import { formatBRL, percent } from '../../domain/money'
+import { formatMoney, percent } from '../../domain/money'
 import type { Category, MonthSummary } from '../../domain/types'
 import styles from './MonthRuler.module.css'
 import { t } from '../../i18n'
@@ -57,7 +57,7 @@ export function MonthRuler({ summary, categories }: MonthRulerProps) {
 
   const incomeMark = deficit && summary.income > 0 ? (summary.income / base) * 100 : null
   const shareLabel = (p: Part) => `${p.share}% ${shareSuffix}`
-  const describe = (p: Part) => `${p.name}: ${formatBRL(p.value)}, ${shareLabel(p)}`
+  const describe = (p: Part) => `${p.name}: ${formatMoney(p.value)}, ${shareLabel(p)}`
   const activePart = parts.find((p) => p.id === active)
 
   if (base === 0) return null
@@ -107,7 +107,7 @@ export function MonthRuler({ summary, categories }: MonthRulerProps) {
       <p className={styles.readout} aria-hidden="true">
         {activePart ? (
           <>
-            <strong>{activePart.name}</strong> {formatBRL(activePart.value)}, {shareLabel(activePart)}
+            <strong>{activePart.name}</strong> {formatMoney(activePart.value)}, {shareLabel(activePart)}
           </>
         ) : incomeMark !== null ? (
           text.incomeMarkHint
@@ -139,7 +139,7 @@ export function MonthRuler({ summary, categories }: MonthRulerProps) {
             ) : (
               <span className={styles.legendName}>{p.name}</span>
             )}
-            <span className={`${styles.legendValue} tabular`}>{formatBRL(p.value)}</span>
+            <span className={`${styles.legendValue} tabular`}>{formatMoney(p.value)}</span>
           </li>
         ))}
       </ul>
@@ -159,7 +159,7 @@ export function MonthRuler({ summary, categories }: MonthRulerProps) {
             {parts.map((p) => (
               <tr key={p.id}>
                 <th scope="row">{p.name}</th>
-                <td className="tabular">{formatBRL(p.value)}</td>
+                <td className="tabular">{formatMoney(p.value)}</td>
                 <td className="tabular">{p.share}%</td>
               </tr>
             ))}

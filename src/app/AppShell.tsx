@@ -12,7 +12,9 @@ import { useMonth } from '../hooks/useMonth'
 import { useTheme } from '../hooks/useTheme'
 import { currentMonth } from '../domain/dates'
 import styles from './AppShell.module.css'
-import { t, type Messages } from '../i18n'
+import { getCurrency, getLocale, t, type Messages } from '../i18n'
+import { getRate } from '../domain/exchange'
+import { formatRate } from '../domain/money'
 
 export interface RouteHandle {
   /** Chave do título em `t().app.pages` */
@@ -121,12 +123,25 @@ function Shell() {
             </div>
           )}
         </div>
+        <RateNote />
         <Outlet />
       </main>
 
       <ResetDialog open={resetOpen} onClose={() => setResetOpen(false)} />
     </div>
   )
+}
+
+/** Na versão em inglês os valores aparecem em dólar: diz de onde veio a cotação usada. */
+function RateNote() {
+  if (getCurrency() !== 'USD') return null
+  const rate = getRate()
+  const text = t().app
+  const when =
+    rate.source === 'fallback' || !rate.date
+      ? text.rateNoteFallback
+      : ` (${new Intl.DateTimeFormat(getLocale(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(rate.date))})`
+  return <p className={styles.rateNote}>{text.rateNote(`R$${formatRate(rate.value)}`, when)}</p>
 }
 
 function Brand() {

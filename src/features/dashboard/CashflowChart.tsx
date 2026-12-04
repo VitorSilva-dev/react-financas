@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { monthAbbr, monthLabel } from '../../domain/dates'
-import { formatBRL, formatBRLCompact } from '../../domain/money'
+import { formatMoney, formatMoneyCompact } from '../../domain/money'
 import type { MonthKey, MonthSummary } from '../../domain/types'
 import { useElementWidth } from '../../hooks/useElementWidth'
 import styles from './CashflowChart.module.css'
@@ -72,7 +72,7 @@ export function CashflowChart({ series, selected, onSelect }: CashflowChartProps
                 className={tick === 0 ? styles.baseline : styles.grid}
               />
               <text x={MARGIN.left - 10} y={y(tick)} dy="0.32em" textAnchor="end" className={styles.tick}>
-                {tick === 0 ? formatBRLCompact(0) : formatBRLCompact(tick)}
+                {tick === 0 ? formatMoneyCompact(0) : formatMoneyCompact(tick)}
               </text>
             </g>
           ))}
@@ -102,7 +102,7 @@ export function CashflowChart({ series, selected, onSelect }: CashflowChartProps
               type="button"
               className={styles.hit}
               aria-current={s.month === selected ? 'date' : undefined}
-              aria-label={t().chart.hitLabel(monthLabel(s.month), formatBRL(s.income), formatBRL(s.expense))}
+              aria-label={t().chart.hitLabel(monthLabel(s.month), formatMoney(s.income), formatMoney(s.expense))}
               onMouseEnter={() => setHover(i)}
               onFocus={() => setHover(i)}
               onBlur={() => setHover(null)}
@@ -126,17 +126,17 @@ export function CashflowChart({ series, selected, onSelect }: CashflowChartProps
                 <dt>
                   <span className={styles.key} data-kind="income" /> {t().common.income}
                 </dt>
-                <dd className="tabular">{formatBRL(active.income)}</dd>
+                <dd className="tabular">{formatMoney(active.income)}</dd>
               </div>
               <div>
                 <dt>
                   <span className={styles.key} data-kind="expense" /> {t().common.expense}
                 </dt>
-                <dd className="tabular">{formatBRL(active.expense)}</dd>
+                <dd className="tabular">{formatMoney(active.expense)}</dd>
               </div>
               <div className={styles.tooltipNet}>
                 <dt>{t().common.balance}</dt>
-                <dd className="tabular">{formatBRL(active.income - active.expense)}</dd>
+                <dd className="tabular">{formatMoney(active.income - active.expense)}</dd>
               </div>
             </dl>
           </div>
@@ -159,9 +159,9 @@ export function CashflowChart({ series, selected, onSelect }: CashflowChartProps
             {series.map((s) => (
               <tr key={s.month}>
                 <th scope="row">{monthLabel(s.month)}</th>
-                <td className="tabular">{formatBRL(s.income)}</td>
-                <td className="tabular">{formatBRL(s.expense)}</td>
-                <td className="tabular">{formatBRL(s.income - s.expense)}</td>
+                <td className="tabular">{formatMoney(s.income)}</td>
+                <td className="tabular">{formatMoney(s.expense)}</td>
+                <td className="tabular">{formatMoney(s.income - s.expense)}</td>
               </tr>
             ))}
           </tbody>

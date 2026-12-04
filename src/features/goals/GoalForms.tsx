@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { ApiError } from '../../api/client'
 import { useContribute, useCreateGoal } from '../../api/queries'
 import { Icon } from '../../components/Icon'
-import { formatBRL } from '../../domain/money'
+import { displayToBrl, formatMoney } from '../../domain/money'
 import {
   contributionFormSchema,
   goalFormSchema,
@@ -48,7 +48,8 @@ export function GoalForm({ onSaved, onCancel }: { onSaved: (goal: Goal) => void;
 
   const onSubmit = handleSubmit(async (values) => {
     try {
-      onSaved(await create.mutateAsync(values))
+      // Em inglês o valor é digitado em dólar; a meta é guardada em reais.
+      onSaved(await create.mutateAsync({ ...values, target: displayToBrl(values.target) }))
     } catch (error) {
       setError('root', { message: apiMessage(error) })
     }
@@ -152,7 +153,8 @@ export function ContributionForm({
 
   const onSubmit = handleSubmit(async ({ amount }) => {
     try {
-      onSaved(await contribute.mutateAsync({ goalId: goal.id, amount }), amount)
+      const brl = displayToBrl(amount)
+      onSaved(await contribute.mutateAsync({ goalId: goal.id, amount: brl }), brl)
     } catch (error) {
       setError('root', { message: apiMessage(error) })
     }
@@ -173,7 +175,7 @@ export function ContributionForm({
           {...register('amount')}
         />
         <p id="contribution-hint" className="hint">
-          {remaining > 0 ? t().goalForm.remaining(formatBRL(remaining)) : t().goalForm.reachedHint}
+          {remaining > 0 ? t().goalForm.remaining(formatMoney(remaining)) : t().goalForm.reachedHint}
         </p>
         {errors.amount && (
           <p id="contribution-amount-error" className="field-error">

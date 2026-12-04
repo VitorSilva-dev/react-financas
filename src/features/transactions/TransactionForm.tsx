@@ -3,15 +3,16 @@ import { useForm, useWatch } from 'react-hook-form'
 import { ApiError } from '../../api/client'
 import { useCategories, useSaveTransaction } from '../../api/queries'
 import { Icon } from '../../components/Icon'
-import { centsToInput } from '../../domain/money'
+import { getRate, usdToBrl } from '../../domain/exchange'
+import { centsToInput, formatCurrency, parseMoney, parseRate, rateToInput } from '../../domain/money'
 import {
   transactionFormSchema,
   type TransactionFormOutput,
   type TransactionFormValues,
 } from '../../domain/schemas'
-import type { ISODate, Transaction } from '../../domain/types'
+import type { Currency, ISODate, Transaction, TransactionInput } from '../../domain/types'
+import { getLang, getLocale, t } from '../../i18n'
 import styles from './TransactionForm.module.css'
-import { t } from '../../i18n'
 
 interface TransactionFormProps {
   transaction?: Transaction
@@ -22,9 +23,30 @@ interface TransactionFormProps {
 
 type FieldName = keyof TransactionFormValues
 
+const SYMBOL: Record<Currency, string> = { BRL: 'R$', USD: 'US$' }
+
+/** Formulário → payload da API. Em dólar, vai o valor original e a cotação; a API converte para reais. */
+function toInput({ currency, rate, amount, ...rest }: TransactionFormOutput): TransactionInput {
+  if (currency === 'USD' && rate) return { ...rest, amount: usdToBrl(amount, rate), original: { currency: 'USD', amount, rate } }
+  return { ...rest, amount }
+}
+
+/** Data/hora da cotação para o aviso: "04/12, 13:45" (pt) ou "12/4, 1:45 PM" (en). */
+function rateWhen(iso: string | null): string {
+  if (!iso) return ''
+  return new Intl.DateTimeFormat(getLocale(), { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' }).format(
+    new Date(iso),
+  )
+}
+
 export function TransactionForm({ transaction, defaultDate, onSaved, onCancel }: TransactionFormProps) {
   const categories = useCategories()
   const save = useSaveTransaction()
+  const rate = getRate()
+  const original = transaction?.original
+
+  // Novo lançamento: dólar na versão em inglês, real na em português. Edição: a moeda em que foi feito.
+  const defaultCurrency: Currency = transaction ? (original ? 'USD' : 'BRL') : getLang() === 'en' ? 'USD' : 'BRL'
 
   const {
     register,
@@ -38,7 +60,9 @@ export function TransactionForm({ transaction, defaultDate, onSaved, onCancel }:
     defaultValues: {
       kind: transaction?.kind ?? 'expense',
       description: transaction?.description ?? '',
-      amount: transaction ? centsToInput(transaction.amount) : '',
+      currency: defaultCurrency,
+      amount: original ? centsToInput(original.amount) : transaction ? centsToInput(transaction.amount) : '',
+      rate: rateToInput(original?.rate ?? rate.value),
       date: transaction?.date ?? defaultDate,
       categoryId: transaction?.categoryId ?? '',
       notes: transaction?.notes ?? '',
@@ -46,7 +70,15 @@ export function TransactionForm({ transaction, defaultDate, onSaved, onCancel }:
   })
 
   const kind = useWatch({ control, name: 'kind' })
+  const currency = useWatch({ control, name: 'currency' })
+  const amountRaw = useWatch({ control, name: 'amount' })
+  const rateRaw = useWatch({ control, name: 'rate' })
   const options = (categories.data ?? []).filter((c) => c.kind === kind)
+
+  // Prévia da conversão enquanto a pessoa digita (só quando valor e cotação são válidos).
+  const amountCents = parseMoney(amountRaw ?? '')
+  const typedRate = parseRate(rateRaw ?? '')
+  const preview = currency === 'USD' && amountCents && typedRate ? formatCurrency(usdToBrl(amountCents, typedRate), 'BRL') : null
 
   const a11y = (name: FieldName, hint = false) => ({
     id: `tx-${name}`,
@@ -64,7 +96,7 @@ export function TransactionForm({ transaction, defaultDate, onSaved, onCancel }:
 
   const onSubmit = handleSubmit(async (values) => {
     try {
-      const saved = await save.mutateAsync({ id: transaction?.id, input: values })
+      const saved = await save.mutateAsync({ id: transaction?.id, input: toInput(values) })
       onSaved(saved)
     } catch (error) {
       if (error instanceof ApiError && Object.keys(error.fieldErrors).length > 0) {
@@ -80,6 +112,13 @@ export function TransactionForm({ transaction, defaultDate, onSaved, onCancel }:
   })
 
   const text = t().form
+  const rateHint =
+    rate.source === 'live'
+      ? text.rateLive(rateWhen(rate.date))
+      : rate.source === 'saved'
+        ? text.rateSaved(rateWhen(rate.date))
+        : text.rateFallback
+
   return (
     <form className={styles.form} onSubmit={onSubmit} noValidate>
       <fieldset className={styles.kind}>
@@ -111,17 +150,34 @@ export function TransactionForm({ transaction, defaultDate, onSaved, onCancel }:
         {errorFor('description')}
       </div>
 
+      <fieldset className={styles.currency}>
+        <legend>{text.currency}</legend>
+        <div className={styles.currencyOptions}>
+          {(['BRL', 'USD'] as const).map((value) => (
+            <label key={value} className={styles.currencyOption}>
+              <input type="radio" value={value} {...register('currency')} />
+              {value === 'BRL' ? text.currencyBRL : text.currencyUSD} ({SYMBOL[value]})
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       <div className={styles.row}>
         <div className="field">
-          <label htmlFor="tx-amount">{t().common.amountLabel}</label>
+          <label htmlFor="tx-amount">{text.amountIn(SYMBOL[currency ?? 'BRL'])}</label>
           <input
             className={`input tabular ${styles.amount}`}
             inputMode="decimal"
             placeholder={t().common.amountPlaceholder}
             autoComplete="off"
-            {...a11y('amount')}
+            {...a11y('amount', Boolean(preview))}
             {...register('amount')}
           />
+          {preview && (
+            <p id="tx-amount-hint" className="hint" aria-live="polite">
+              {text.converted(preview)}
+            </p>
+          )}
           {errorFor('amount')}
         </div>
         <div className="field">
@@ -130,6 +186,23 @@ export function TransactionForm({ transaction, defaultDate, onSaved, onCancel }:
           {errorFor('date')}
         </div>
       </div>
+
+      {currency === 'USD' && (
+        <div className="field">
+          <label htmlFor="tx-rate">{text.rate}</label>
+          <input
+            className={`input tabular ${styles.rate}`}
+            inputMode="decimal"
+            autoComplete="off"
+            {...a11y('rate', true)}
+            {...register('rate')}
+          />
+          <p id="tx-rate-hint" className="hint">
+            {rateHint}
+          </p>
+          {errorFor('rate')}
+        </div>
+      )}
 
       <div className="field">
         <label htmlFor="tx-categoryId">{t().common.category}</label>
